@@ -1,0 +1,29 @@
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: backend
+    volumes:
+      - ./backend/app:/app/app    # Mount backend code for live reload
+    ports:
+      - "8000:8000"              # FastAPI port
+      - "5678:5678"              # Optional: debug port for VS Code
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    volumes:
+      - ./frontend:/app          # Mount frontend code for live reload
+    ports:
+      - "3000:3000"              # React dev server
+    stdin_open: true
+    tty: true
+    command: npm start
