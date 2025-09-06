@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 export default function UploadPage() {
   const navigate = useNavigate();
   const [dragOver, setDragOver] = useState(false);
   const [files, setFiles] = useState([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [processedResults, setProcessedResults] = useState([]);
+  const [processingStatus, setProcessingStatus] = useState('');
 
   const handleBackToHome = () => {
     navigate('/');
@@ -32,6 +36,78 @@ export default function UploadPage() {
     setFiles(selectedFiles);
   };
 
+  const processFiles = async () => {
+    setIsProcessing(true);
+    setProcessedResults([]);
+    setProcessingStatus('Starting processing...');
+
+    const results = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      setProcessingStatus(
+        `Processing ${file.name} (${i + 1} of ${files.length})`
+      );
+
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const response = await axios.post(
+          'http://localhost:8000/upload/pdf',
+          formData,
+          {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          }
+        );
+
+        results.push({
+          fileName: file.name,
+          status: 'success',
+          data: response.data,
+        });
+
+        console.log(`Processed ${file.name}:`, response.data);
+      } catch (error) {
+        console.error(`Error processing ${file.name}:`, error);
+        results.push({
+          fileName: file.name,
+          status: 'error',
+          error:
+            error.response && error.response.data && error.response.data.message
+              ? error.response.data.message
+              : error.message,
+        });
+      }
+    }
+
+    setProcessedResults(results);
+    setIsProcessing(false);
+    setProcessingStatus('Processing complete!');
+  };
+
+  const clearFiles = () => {
+    setFiles([]);
+    setProcessedResults([]);
+    setProcessingStatus('');
+  };
+
+  const downloadResults = () => {
+    // Create a downloadable JSON file with the results
+    const dataStr = JSON.stringify(processedResults, null, 2);
+    const dataUri =
+      'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+
+    const exportFileDefaultName = `invoice_extraction_results_${
+      new Date().toISOString().split('T')[0]
+    }.json`;
+
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+  };
+
   return (
     <div className='font-sans text-gray-800'>
       {' '}
@@ -42,7 +118,6 @@ export default function UploadPage() {
           {/* Navigation */}{' '}
           <div className='flex items-center justify-between mb-8'>
             <h2 className='text-3xl font-bold text-blue-700'>
-              {' '}
               Invoice Extractor{' '}
             </h2>{' '}
             <button
@@ -77,7 +152,7 @@ export default function UploadPage() {
             </p>{' '}
           </div>{' '}
         </div>{' '}
-      </section>{' '}
+      </section>
       {/* Upload Section */}{' '}
       <section className='py-20 px-6 bg-white'>
         <div className='max-w-4xl mx-auto'>
@@ -124,11 +199,19 @@ export default function UploadPage() {
                 className='hidden'
               />
             </label>{' '}
-          </div>{' '}
+          </div>
           {/* Selected Files Display */}{' '}
           {files.length > 0 && (
             <div className='mt-8'>
-              <h3 className='text-xl font-semibold mb-4'> Selected Files: </h3>{' '}
+              <div className='flex items-center justify-between mb-4'>
+                <h3 className='text-xl font-semibold'> Selected Files: </h3>{' '}
+                <button
+                  onClick={clearFiles}
+                  className='text-red-600 hover:text-red-800 font-medium'
+                >
+                  Clear All{' '}
+                </button>{' '}
+              </div>{' '}
               <div className='space-y-2'>
                 {' '}
                 {files.map((file, index) => (
@@ -159,17 +242,117 @@ export default function UploadPage() {
                     </span>{' '}
                   </div>
                 ))}{' '}
-              </div>{' '}
+              </div>
+              {/* Processing Status */}{' '}
+              {processingStatus && (
+                <div className='mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 rounded'>
+                  <p className='text-blue-800'> {processingStatus} </p>{' '}
+                </div>
+              )}
               <div className='mt-6 text-center'>
-                <button className='px-8 py-4 bg-green-600 text-white font-bold rounded-lg shadow hover:bg-green-700 transition'>
-                  Process {files.length}
-                  File {files.length > 1 ? 's' : ''}{' '}
+                <button
+                  onClick={processFiles}
+                  disabled={isProcessing}
+                  className={`px-8 py-4 font-bold rounded-lg shadow transition ${
+                    isProcessing
+                      ? 'bg-gray-400 text-gray-700 cursor-not-allowed'
+                      : 'bg-green-600 text-white hover:bg-green-700'
+                  }`}
+                >
+                  {' '}
+                  {isProcessing ? (
+                    <div className='flex items-center'>
+                      <svg
+                        className='animate-spin -ml-1 mr-3 h-5 w-5 text-gray-700'
+                        xmlns='http://www.w3.org/2000/svg'
+                        fill='none'
+                        viewBox='0 0 24 24'
+                      >
+                        <circle
+                          className='opacity-25'
+                          cx='12'
+                          cy='12'
+                          r='10'
+                          stroke='currentColor'
+                          strokeWidth='4'
+                        ></circle>{' '}
+                        <path
+                          className='opacity-75'
+                          fill='currentColor'
+                          d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'
+                        ></path>{' '}
+                      </svg>
+                      Processing...{' '}
+                    </div>
+                  ) : (
+                    `Process ${files.length} File${files.length > 1 ? 's' : ''}`
+                  )}{' '}
                 </button>{' '}
+              </div>{' '}
+            </div>
+          )}
+          {/* Results Display */}{' '}
+          {processedResults.length > 0 && (
+            <div className='mt-8 p-6 bg-gray-50 rounded-lg'>
+              <div className='flex items-center justify-between mb-4'>
+                <h3 className='text-xl font-semibold'> Processing Results </h3>{' '}
+                <button
+                  onClick={downloadResults}
+                  className='px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition'
+                >
+                  Download Results{' '}
+                </button>{' '}
+              </div>
+              <div className='space-y-3'>
+                {' '}
+                {processedResults.map((result, index) => (
+                  <div
+                    key={index}
+                    className={`p-4 rounded-lg border-l-4 ${
+                      result.status === 'success'
+                        ? 'bg-green-50 border-green-400'
+                        : 'bg-red-50 border-red-400'
+                    }`}
+                  >
+                    <div className='flex items-center justify-between'>
+                      <span className='font-medium'> {result.fileName} </span>{' '}
+                      <span
+                        className={`px-2 py-1 text-sm font-medium rounded ${
+                          result.status === 'success'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-red-100 text-red-800'
+                        }`}
+                      >
+                        {' '}
+                        {result.status === 'success' ? 'Success' : 'Error'}{' '}
+                      </span>{' '}
+                    </div>{' '}
+                    {result.status === 'error' && (
+                      <p className='text-red-700 text-sm mt-2'>
+                        {' '}
+                        {result.error}{' '}
+                      </p>
+                    )}{' '}
+                    {result.status === 'success' && result.data && (
+                      <div className='mt-2'>
+                        <details className='text-sm'>
+                          <summary className='cursor-pointer text-gray-600 hover:text-gray-800'>
+                            View extracted data{' '}
+                          </summary>{' '}
+                          <pre className='mt-2 p-2 bg-white rounded text-xs overflow-auto max-h-32'>
+                            {' '}
+                            {JSON.stringify(result.data, null, 2)}{' '}
+                          </pre>{' '}
+                        </details>{' '}
+                      </div>
+                    )}{' '}
+                  </div>
+                ))}{' '}
               </div>{' '}
             </div>
           )}{' '}
         </div>{' '}
-      </section>{' '}
+      </section>
       {/* Features Section - Matching Homepage Style */}{' '}
       <section className='py-20 px-6 bg-gray-50'>
         <h2 className='text-4xl font-bold text-center mb-12'> How It Works </h2>{' '}
@@ -235,7 +418,6 @@ export default function UploadPage() {
               </svg>{' '}
             </div>{' '}
             <h3 className='text-2xl font-semibold mb-2'>
-              {' '}
               3. Get Structured Data{' '}
             </h3>{' '}
             <p>
@@ -244,7 +426,7 @@ export default function UploadPage() {
             </p>{' '}
           </div>{' '}
         </div>{' '}
-      </section>{' '}
+      </section>
       {/* Call to Action Section - Matching Homepage */}{' '}
       <section className='py-20 px-6 bg-blue-50 text-center'>
         <h2 className='text-3xl font-bold mb-6'> Need Help ? </h2>{' '}
@@ -260,11 +442,11 @@ export default function UploadPage() {
             Contact Support{' '}
           </button>{' '}
         </div>{' '}
-      </section>{' '}
+      </section>
       {/* Footer - Matching Homepage */}{' '}
       <footer className='py-8 bg-blue-700 text-white text-center'>
         {' '}
-        © 2025 Invoice Extractor.All rights reserved.{' '}
+        ©2025 Invoice Extractor.All rights reserved.{' '}
       </footer>{' '}
     </div>
   );
