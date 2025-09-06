@@ -152,7 +152,7 @@ export default function UploadPage() {
             </p>{' '}
           </div>{' '}
         </div>{' '}
-      </section>
+      </section>{' '}
       {/* Upload Section */}{' '}
       <section className='py-20 px-6 bg-white'>
         <div className='max-w-4xl mx-auto'>
@@ -199,7 +199,7 @@ export default function UploadPage() {
                 className='hidden'
               />
             </label>{' '}
-          </div>
+          </div>{' '}
           {/* Selected Files Display */}{' '}
           {files.length > 0 && (
             <div className='mt-8'>
@@ -242,13 +242,13 @@ export default function UploadPage() {
                     </span>{' '}
                   </div>
                 ))}{' '}
-              </div>
+              </div>{' '}
               {/* Processing Status */}{' '}
               {processingStatus && (
                 <div className='mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 rounded'>
                   <p className='text-blue-800'> {processingStatus} </p>{' '}
                 </div>
-              )}
+              )}{' '}
               <div className='mt-6 text-center'>
                 <button
                   onClick={processFiles}
@@ -290,7 +290,7 @@ export default function UploadPage() {
                 </button>{' '}
               </div>{' '}
             </div>
-          )}
+          )}{' '}
           {/* Results Display */}{' '}
           {processedResults.length > 0 && (
             <div className='mt-8 p-6 bg-gray-50 rounded-lg'>
@@ -302,7 +302,7 @@ export default function UploadPage() {
                 >
                   Download Results{' '}
                 </button>{' '}
-              </div>
+              </div>{' '}
               <div className='space-y-3'>
                 {' '}
                 {processedResults.map((result, index) => (
@@ -352,7 +352,7 @@ export default function UploadPage() {
             </div>
           )}{' '}
         </div>{' '}
-      </section>
+      </section>{' '}
       {/* Features Section - Matching Homepage Style */}{' '}
       <section className='py-20 px-6 bg-gray-50'>
         <h2 className='text-4xl font-bold text-center mb-12'> How It Works </h2>{' '}
@@ -426,7 +426,7 @@ export default function UploadPage() {
             </p>{' '}
           </div>{' '}
         </div>{' '}
-      </section>
+      </section>{' '}
       {/* Call to Action Section - Matching Homepage */}{' '}
       <section className='py-20 px-6 bg-blue-50 text-center'>
         <h2 className='text-3xl font-bold mb-6'> Need Help ? </h2>{' '}
@@ -442,11 +442,11 @@ export default function UploadPage() {
             Contact Support{' '}
           </button>{' '}
         </div>{' '}
-      </section>
+      </section>{' '}
       {/* Footer - Matching Homepage */}{' '}
       <footer className='py-8 bg-blue-700 text-white text-center'>
         {' '}
-        ©2025 Invoice Extractor.All rights reserved.{' '}
+        © 2025 Invoice Extractor.All rights reserved.{' '}
       </footer>{' '}
     </div>
   );
