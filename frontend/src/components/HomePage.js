@@ -1,6 +1,12 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export default function HomePage() {
+  const navigate = useNavigate();
+
+  const handleGetStarted = () => {
+    navigate('/upload');
+  };
   return (
     <div className='font-sans text-gray-800'>
       {' '}
@@ -105,7 +111,7 @@ export default function HomePage() {
           their invoice processing.{' '}
         </p>{' '}
         <button
-          onClick={() => alert('Upload page coming soon!')}
+          onClick={handleGetStarted}
           className='inline-block px-8 py-4 bg-blue-600 text-white font-bold rounded-lg shadow hover:bg-blue-700 transition text-lg'
         >
           Start Processing Invoices{' '}
