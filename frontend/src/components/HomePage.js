@@ -1,5 +1,4 @@
 import React from 'react';
-import FileUpload from './FileUpload';
 
 export default function HomePage() {
   return (
@@ -7,11 +6,6 @@ export default function HomePage() {
       {' '}
       {/* Hero Section */}{' '}
       <section className='relative bg-gradient-to-r from-blue-100 to-blue-50 py-32 px-6 text-center'>
-        <img
-          src='https://source.unsplash.com/800x400/?invoice,document'
-          alt='Invoices'
-          className='absolute right-0 top-0 w-1/3 opacity-20 hidden md:block'
-        />
         <h1 className='text-5xl md:text-6xl font-extrabold text-blue-700 mb-6'>
           Upload PDF Invoices, Auto - Sync Your Inventory{' '}
         </h1>{' '}
@@ -19,13 +13,10 @@ export default function HomePage() {
           Transform PDF Invoices into Inventory Data Automatically.Save time,
           reduce errors, and streamline your workflow.{' '}
         </p>{' '}
-        <a
-          href='#upload'
-          className='inline-block px-8 py-4 bg-blue-600 text-white font-bold rounded-lg shadow hover:bg-blue-700 transition'
-        >
+        <button className='inline-block px-8 py-4 bg-blue-600 text-white font-bold rounded-lg shadow hover:bg-blue-700 transition'>
           Get Started{' '}
-        </a>{' '}
-      </section>
+        </button>{' '}
+      </section>{' '}
       {/* Features Section */}{' '}
       <section className='py-20 px-6 bg-white'>
         <h2 className='text-4xl font-bold text-center mb-12'>
@@ -33,8 +24,6 @@ export default function HomePage() {
         </h2>{' '}
         <div className='grid md:grid-cols-3 gap-8 max-w-6xl mx-auto text-center'>
           <div className='p-6 border rounded-lg shadow hover:shadow-lg transition'>
-            {' '}
-            {/* Lightning bolt icon */}{' '}
             <div className='mx-auto mb-4 w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center'>
               <svg
                 className='w-8 h-8 text-blue-600'
@@ -55,10 +44,8 @@ export default function HomePage() {
               Process hundreds of invoices in minutes with 99.9 % accuracy,
               backed by enterprise - grade infrastructure.{' '}
             </p>{' '}
-          </div>
+          </div>{' '}
           <div className='p-6 border rounded-lg shadow hover:shadow-lg transition'>
-            {' '}
-            {/* Database/Chart icon */}{' '}
             <div className='mx-auto mb-4 w-16 h-16 bg-green-100 rounded-full flex items-center justify-center'>
               <svg
                 className='w-8 h-8 text-green-600'
@@ -82,10 +69,8 @@ export default function HomePage() {
               Get perfectly formatted JSON data that integrates seamlessly with
               any inventory management system.{' '}
             </p>{' '}
-          </div>
+          </div>{' '}
           <div className='p-6 border rounded-lg shadow hover:shadow-lg transition'>
-            {' '}
-            {/* User-friendly icon */}{' '}
             <div className='mx-auto mb-4 w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center'>
               <svg
                 className='w-8 h-8 text-purple-600'
@@ -97,7 +82,7 @@ export default function HomePage() {
                   strokeLinecap='round'
                   strokeLinejoin='round'
                   strokeWidth={2}
-                  d='M14.828 14.828a4 4 0 01-5.656 0M9 10h1.5a2.5 2.5 0 110 5H9V10zm0 5V7a1 1 0 011-1h.5a2.5 2.5 0 110 5H10v3a1 1 0 01-1 1H9z'
+                  d='M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z'
                 />
               </svg>{' '}
             </div>{' '}
@@ -111,7 +96,7 @@ export default function HomePage() {
             </p>{' '}
           </div>{' '}
         </div>{' '}
-      </section>
+      </section>{' '}
       {/* Call to Action Section */}{' '}
       <section className='py-20 px-6 bg-blue-50 text-center'>
         <h2 className='text-3xl font-bold mb-6'> Ready to Get Started ? </h2>{' '}
@@ -119,17 +104,17 @@ export default function HomePage() {
           Join thousands of businesses already using our platform to streamline
           their invoice processing.{' '}
         </p>{' '}
-        <Link
-          to='/upload'
+        <button
+          onClick={() => alert('Upload page coming soon!')}
           className='inline-block px-8 py-4 bg-blue-600 text-white font-bold rounded-lg shadow hover:bg-blue-700 transition text-lg'
         >
           Start Processing Invoices{' '}
-        </Link>{' '}
-      </section>
+        </button>{' '}
+      </section>{' '}
       {/* Footer */}{' '}
       <footer className='py-8 bg-blue-700 text-white text-center'>
         {' '}
-        ©2025 Invoice Extractor.All rights reserved.{' '}
+        © 2025 Invoice Extractor.All rights reserved.{' '}
       </footer>{' '}
     </div>
   );
