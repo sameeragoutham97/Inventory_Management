@@ -1,8 +1,8 @@
 import React from 'react';
 import FileUpload from './components/FileUpload';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import HomePage from './components/HomePage';
-import UploadPage from './components/UploadPage';
+import HomePage from './pages/HomePage';
+import UploadPage from './pages/UploadPage';
 
 function App() {
   return (
