@@ -4,11 +4,6 @@ from ..services import pdf_extracts, excel_utils
 
 router = APIRouter()
 
-# @router.post("/upload/pdf")
-# async def upload_pdf(file: UploadFile = File(...)):
-#     data = pdf_extracts.extract_invoice_data(file.file)
-#     return {"extracted_data": data}
-
 @router.post("/upload/pdf")
 async def upload_pdf(file: UploadFile):
     # Create a temporary file to save the uploaded content

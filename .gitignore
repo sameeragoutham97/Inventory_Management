@@ -2,3 +2,5 @@
 /.idea
 /frontend/node_modules
 /.vscode
+/.prettierrc
+/.env

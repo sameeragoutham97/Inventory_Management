@@ -29,4 +29,7 @@ services:
       - "3000:3000"              # React dev server
     stdin_open: true
     tty: true
+    environment:
+     - CHOKIDAR_USEPOLLING=true
+     - CHOKIDAR_INTERVAL=1
     command: npm start
