@@ -1,15 +1,13 @@
-import React from "react";
-import FileUpload from "./components/FileUpload";
+import React from 'react';
+import FileUpload from './components/FileUpload';
+import HomePage from './components/HomePage';
 
 function App() {
-    return ( <
-        div >
-        <
-        h1 > Inventory Management < /h1>  <
-        FileUpload / >
-        <
-        /div>
-    );
+  return (
+    <div>
+      <HomePage />
+    </div>
+  );
 }
 
 export default App;
