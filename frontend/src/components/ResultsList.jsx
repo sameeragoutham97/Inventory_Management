@@ -3,13 +3,7 @@ export default function ResultsList({ results, onDownload }) {
   return (
     <div className='mt-8 p-6 bg-gray-50 rounded-lg'>
       <div className='flex items-center justify-between mb-4'>
-        <h3 className='text-xl font-semibold'>Processing Results</h3>
-        <button
-          onClick={onDownload}
-          className='px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition'
-        >
-          Download Results
-        </button>
+        <h3 className='text-xl font-semibold'>Processed Results</h3>
       </div>
       <div className='space-y-3'>
         {results.map((result, index) => (
