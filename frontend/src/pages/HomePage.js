@@ -15,8 +15,8 @@ export default function HomePage() {
           Upload PDF Invoices, Auto - Sync Your Inventory 
         </h1> 
         <p className='text-xl md:text-2xl mb-6 max-w-2xl mx-auto'>
-          Transform PDF Invoices into Inventory Data Automatically.Save time,
-          reduce errors, and streamline your workflow. 
+          Transform PDF Invoices into Inventory Data Automatically.
+          Save time,reduce errors, and streamline your workflow. 
         </p> 
         <button onClick={handleGetStarted} className='inline-block px-8 py-4 bg-blue-600 text-white font-bold rounded-lg shadow hover:bg-blue-700 transition'>
           Get Started 
