@@ -141,7 +141,6 @@ export default function UploadPage() {
         )}
       </main>
 
-      {/* Static Sections */}
       <Features />
       <ContactUs />
       <Footer />
