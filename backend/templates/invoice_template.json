@@ -13,12 +13,24 @@
             "items": {
                 "type": "object",
                 "properties": {
-                    "article": { "type": "number" },
-                    "ean": { "type": "number" },
+                    "article": {
+                        "type": "string",
+                        "description": "Supplier's article or item number, can be numeric or alphanumeric (e.g., 6526959 or FG3000)"
+                    },
+                    "sku_code": {
+                        "type": "string",
+                        "description": "Customer's SKU code, article number, or EAN barcode. May be labeled as 'Your Art. No.', 'Your Article No.', 'Item Code', 'SKU', 'SKU Code', 'EAN', 'Barcode', 'Customer Art No', 'Customer Item Number', or 'Your Art. No. / EAN'. Extract the value from this column."
+                    },
                     "description": { "type": "string" },
                     "quantity": { "type": "number" },
-                    "unit_price_nzd": { "type": "number" },
-                    "net_amount_nzd": { "type": "number" }
+                    "unit_price_nzd": {
+                        "type": "number",
+                        "description": "Unit price, may also be labeled as Price, Unit Price, or Price Each"
+                    },
+                    "net_amount_nzd": {
+                        "type": "number",
+                        "description": "Line item total amount, may also be labeled as Amount, Total, Line Total, Net Amount, or Extended Price"
+                    }
                 },
                 "required": ["article", "description", "quantity", "unit_price_nzd", "net_amount_nzd"]
             }

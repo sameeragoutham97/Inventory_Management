@@ -48,8 +48,8 @@ class InvoiceItem(Base):
     invoice_id = Column(Integer, ForeignKey("invoices.id"), nullable=False)
 
     # Item details
-    article = Column(String, nullable=True)  # Changed to String to handle alphanumeric codes like "FG3000"
-    ean = Column(String, nullable=True)  # Changed to String to handle large numbers
+    article = Column(String, nullable=True)  # Supplier's article/item number (alphanumeric)
+    sku_code = Column(String, nullable=True)  # Customer's SKU code / EAN (Your Art. No. / EAN column)
     description = Column(String, nullable=True)
     quantity = Column(Float, nullable=True)
     unit_price_nzd = Column(Float, nullable=True)

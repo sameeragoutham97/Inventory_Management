@@ -29,6 +29,8 @@ const InvoicesPage = () => {
   const handleViewDetails = async (invoiceId) => {
     try {
       const response = await fetchInvoiceById(invoiceId);
+      console.log('Invoice response:', response);
+      console.log('Invoice items:', response.invoice?.items);
       setSelectedInvoice(response.invoice);
       setShowDetails(true);
     } catch (err) {
@@ -277,6 +279,12 @@ const InvoicesPage = () => {
                         <thead className="bg-gray-50">
                           <tr>
                             <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                              Article
+                            </th>
+                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                              SKU Code
+                            </th>
+                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                               Description
                             </th>
                             <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
@@ -293,6 +301,12 @@ const InvoicesPage = () => {
                         <tbody className="bg-white divide-y divide-gray-200">
                           {selectedInvoice.items.map((item) => (
                             <tr key={item.id}>
+                              <td className="px-3 py-2 text-sm text-gray-900">
+                                {item.article || 'N/A'}
+                              </td>
+                              <td className="px-3 py-2 text-sm text-gray-900">
+                                {item.sku_code || 'N/A'}
+                              </td>
                               <td className="px-3 py-2 text-sm text-gray-900">
                                 {item.description}
                               </td>

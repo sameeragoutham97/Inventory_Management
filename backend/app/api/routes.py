@@ -124,7 +124,7 @@ async def get_invoice(invoice_id: int, db: Session = Depends(get_database)):
                 {
                     "id": item.id,
                     "article": item.article,
-                    "ean": item.ean,
+                    "sku_code": item.sku_code,
                     "description": item.description,
                     "quantity": item.quantity,
                     "unit_price_nzd": item.unit_price_nzd,

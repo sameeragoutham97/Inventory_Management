@@ -50,7 +50,7 @@ def save_invoice_to_db(db: Session, invoice_data: dict, filename: str = None) ->
         item = InvoiceItem(
             invoice_id=invoice.id,
             article=item_data.get("article"),
-            ean=str(item_data.get("ean")) if item_data.get("ean") else None,
+            sku_code=item_data.get("sku_code"),
             description=item_data.get("description"),
             quantity=item_data.get("quantity"),
             unit_price_nzd=item_data.get("unit_price_nzd"),
@@ -218,7 +218,7 @@ def _normalize_fields_format(data: dict) -> dict:
         "items": [
             {
                 "article": str(item.get("item")) if item.get("item") else None,
-                "ean": str(item.get("ean")) if item.get("ean") else None,
+                "sku_code": str(item.get("sku_code")) if item.get("sku_code") else None,
                 "description": item.get("description"),
                 "quantity": float(item.get("quantity")) if item.get("quantity") else None,
                 "unit_price_nzd": float(item.get("unit_price")) if item.get("unit_price") else None,
@@ -246,7 +246,7 @@ def _normalize_schema_format(data: dict) -> dict:
         "items": [
             {
                 "article": item.get("article"),
-                "ean": item.get("ean"),
+                "sku_code": item.get("sku_code"),
                 "description": item.get("description"),
                 "quantity": item.get("quantity"),
                 "unit_price_nzd": item.get("unit_price_nzd"),

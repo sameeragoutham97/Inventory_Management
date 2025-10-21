@@ -59,11 +59,14 @@ def extract_pdf_to_csv(file_path: str) -> str:
 
 def extract_invoice_data(file_path: str):
     """Extract invoice data using JSON schema"""
-    # Try using 'fields' output type which returns structured data directly
-    result = _call_api(file_path, output_type='fields')
+    # Log the schema being sent
+    print(f"Schema being sent to API:")
+    print(json.dumps(invoice_schema, indent=2))
 
-    # The 'fields' output type returns structured data in the response
-    # Let's see what structure we get and map it to our invoice schema
+    # Use 'specified-json' output type with our invoice schema template
+    result = _call_api(file_path, output_type='specified-json', schema=invoice_schema)
+
+    # Log the response for debugging
     print(f"Full API response keys: {result.keys() if isinstance(result, dict) else 'Not a dict'}")
     print(f"Full API response: {json.dumps(result, indent=2)[:1000]}")
 
