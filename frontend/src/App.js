@@ -1,6 +1,11 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import SignupPage from './pages/SignupPage';
+import DashboardPage from './pages/DashboardPage';
 import UploadPage from './pages/UploadPage';
 import LogsPage from './pages/LogsPage';
 import InvoicesPage from './pages/InvoicesPage';
@@ -8,14 +13,47 @@ import InvoicesPage from './pages/InvoicesPage';
 function App() {
   return (
     <Router>
-      <div className='App'>
-        <Routes>
-          <Route path='/' element={<HomePage />} />
-          <Route path='/upload' element={<UploadPage />} />
-          <Route path='/logs' element={<LogsPage />} />
-          <Route path='/invoices' element={<InvoicesPage />} />
-        </Routes>
-      </div>
+      <AuthProvider>
+        <div className='App'>
+          <Routes>
+            <Route path='/' element={<HomePage />} />
+            <Route path='/login' element={<LoginPage />} />
+            <Route path='/signup' element={<SignupPage />} />
+            <Route
+              path='/dashboard'
+              element={
+                <ProtectedRoute>
+                  <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path='/upload'
+              element={
+                <ProtectedRoute>
+                  <UploadPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path='/logs'
+              element={
+                <ProtectedRoute>
+                  <LogsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path='/invoices'
+              element={
+                <ProtectedRoute>
+                  <InvoicesPage />
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </div>
+      </AuthProvider>
     </Router>
   );
 }

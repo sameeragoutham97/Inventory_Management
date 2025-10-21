@@ -1,13 +1,15 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .api import routes
+from .api import routes, auth
 from .core.database import create_tables, get_db_info
-from .models import Invoice, InvoiceItem  # Import models to register them with Base
+from .models.invoice import Invoice, InvoiceItem
+from .models.user import User  # Import User model to register with Base
 
 app = FastAPI(title="Inventory Management API")
 
 app.include_router(routes.router)
+app.include_router(auth.router)
 
 app.add_middleware(
     CORSMiddleware,

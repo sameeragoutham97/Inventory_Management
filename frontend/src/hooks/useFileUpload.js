@@ -24,6 +24,12 @@ export const useFileUpload = () => {
 
   const clearFiles = () => {
     setFiles([]);
+    setProcessedResults([]);
+    setProcessingStatus('');
+  };
+
+  const removeFile = (index) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const processFiles = async () => {
@@ -74,6 +80,9 @@ export const useFileUpload = () => {
     setProcessedResults(results);
     setIsProcessing(false);
     setProcessingStatus('Processing complete!');
+
+    // Clear files after processing is complete to avoid duplicate uploads
+    setFiles([]);
   };
 
   return {
@@ -86,6 +95,7 @@ export const useFileUpload = () => {
     handleFileSelect,
     handleDrop,
     clearFiles,
+    removeFile,
     processFiles
   };
 };

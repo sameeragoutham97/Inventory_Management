@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from ..models.invoice import Invoice, InvoiceItem
 
 
-def save_invoice_to_db(db: Session, invoice_data: dict, filename: str = None) -> Invoice:
+def save_invoice_to_db(db: Session, invoice_data: dict, filename: str = None, user_id: int = None) -> Invoice:
     """
     Save extracted invoice data to database.
     Handles both old schema format (invoice.company.name) and new fields format (seller_info.name).
@@ -13,6 +13,7 @@ def save_invoice_to_db(db: Session, invoice_data: dict, filename: str = None) ->
         db: Database session
         invoice_data: Extracted invoice data from DocStrange API
         filename: Original PDF filename
+        user_id: ID of the user who owns this invoice
 
     Returns:
         Invoice: Created invoice record
@@ -27,6 +28,7 @@ def save_invoice_to_db(db: Session, invoice_data: dict, filename: str = None) ->
 
     # Create invoice record
     invoice = Invoice(
+        user_id=user_id,
         company_name=normalized_data.get("company_name"),
         order_reference=normalized_data.get("order_reference"),
         order_no=normalized_data.get("order_no"),
@@ -286,9 +288,9 @@ def get_invoice_by_id(db: Session, invoice_id: int) -> Invoice:
     return db.query(Invoice).filter(Invoice.id == invoice_id).first()
 
 
-def get_all_invoices(db: Session, skip: int = 0, limit: int = 100):
-    """Get all invoices with pagination"""
-    return db.query(Invoice).offset(skip).limit(limit).all()
+def get_all_invoices(db: Session, user_id: int, skip: int = 0, limit: int = 100):
+    """Get all invoices for a specific user with pagination"""
+    return db.query(Invoice).filter(Invoice.user_id == user_id).offset(skip).limit(limit).all()
 
 
 def delete_invoice(db: Session, invoice_id: int) -> bool:
