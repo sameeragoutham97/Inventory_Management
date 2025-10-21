@@ -10,9 +10,34 @@ export default function HomePage() {
   };
   return (
     <div className='font-sans text-gray-800'>
+      <nav className='bg-white shadow-sm py-4 px-6'>
+        <div className='max-w-7xl mx-auto flex justify-between items-center'>
+          <h2 className='text-2xl font-bold text-blue-700'>Invoice Extractor</h2>
+          <div className='flex gap-4'>
+            <button
+              onClick={() => navigate('/upload')}
+              className='px-4 py-2 text-gray-700 hover:text-blue-700 font-semibold transition'
+            >
+              Upload
+            </button>
+            <button
+              onClick={() => navigate('/invoices')}
+              className='px-4 py-2 text-gray-700 hover:text-blue-700 font-semibold transition'
+            >
+              Invoices
+            </button>
+            <button
+              onClick={() => navigate('/logs')}
+              className='px-4 py-2 text-gray-700 hover:text-blue-700 font-semibold transition'
+            >
+              Logs
+            </button>
+          </div>
+        </div>
+      </nav>
       <section className='relative bg-gradient-to-r from-blue-100 to-blue-50 py-32 px-6 text-center'>
         <h1 className='text-5xl md:text-6xl font-extrabold text-blue-700 mb-6'>
-          Upload PDF Invoices, Auto - Sync Your Inventory 
+          Upload PDF Invoices, Auto - Sync Your Inventory
         </h1> 
         <p className='text-xl md:text-2xl mb-6 max-w-2xl mx-auto'>
           Transform PDF Invoices into Inventory Data Automatically.

@@ -27,13 +27,14 @@ services:
     container_name: frontend
     volumes:
       - ./frontend:/app          # Mount frontend code for live reload
+      - /app/node_modules        # Prevent host from overwriting container's node_modules
     ports:
       - "3000:3000"              # React dev server
     stdin_open: true
     tty: true
     environment:
      - CHOKIDAR_USEPOLLING=true
-     - CHOKIDAR_INTERVAL=1
+     - CHOKIDAR_INTERVAL=1000    # Increased from 1ms to 1000ms for better performance
     command: npm start
 
   sqlite-browser:
@@ -46,9 +47,5 @@ services:
     volumes:
       - ./data:/data
     ports:
-      - "8080:3000" 
+      - "8080:3000"
     restart: unless-stopped
-
-volumes:
-  sqlite-data:
-    driver: local
