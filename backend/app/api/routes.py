@@ -1,12 +1,26 @@
 import tempfile, os
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
-from ..services import pdf_extracts, excel_utils, invoice_service, log_service, inventory_service, inventory_excel_service
+from typing import List
+from pydantic import BaseModel
+from ..services import pdf_extracts, excel_utils, invoice_service, log_service, inventory_service, inventory_excel_service, export_service
 from ..core.database import get_database
 from ..core.auth import get_current_active_user
 from ..models.user import User
+from ..version import __version__
 
 router = APIRouter()
+
+
+@router.get("/version")
+async def get_version():
+    """Get application version information."""
+    return {
+        "status": "success",
+        "version": __version__
+    }
+
 
 @router.post("/upload/pdf")
 async def upload_pdf(
