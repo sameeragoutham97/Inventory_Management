@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import axios from 'axios';
+import { API_CONFIG } from '../config/api';
 
 export const useFileUpload = () => {
   const [files, setFiles] = useState([]);
@@ -24,6 +25,12 @@ export const useFileUpload = () => {
 
   const clearFiles = () => {
     setFiles([]);
+    setProcessedResults([]);
+    setProcessingStatus('');
+  };
+
+  const removeFile = (index) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const processFiles = async () => {
@@ -44,7 +51,7 @@ export const useFileUpload = () => {
         formData.append('file', file);
 
         const response = await axios.post(
-          'http://localhost:8000/upload/pdf',
+          API_CONFIG.ENDPOINTS.UPLOAD_PDF,
           formData,
           {
             headers: { 'Content-Type': 'multipart/form-data' },
@@ -74,6 +81,9 @@ export const useFileUpload = () => {
     setProcessedResults(results);
     setIsProcessing(false);
     setProcessingStatus('Processing complete!');
+
+    // Clear files after processing is complete to avoid duplicate uploads
+    setFiles([]);
   };
 
   return {
@@ -86,6 +96,7 @@ export const useFileUpload = () => {
     handleFileSelect,
     handleDrop,
     clearFiles,
+    removeFile,
     processFiles
   };
 };

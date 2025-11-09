@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_CONFIG } from '../config/api';
 
 export const processFile = async (file, onProgress) => {
   try {
@@ -6,7 +7,7 @@ export const processFile = async (file, onProgress) => {
     formData.append('file', file);
 
     const response = await axios.post(
-      'http://localhost:8000/upload/pdf',
+      API_CONFIG.ENDPOINTS.UPLOAD_PDF,
       formData,
       {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -53,7 +54,7 @@ export const processBatchFiles = async (files, onProgress, onStatusUpdate) => {
 
 export const fetchInvoices = async () => {
   try {
-    const response = await axios.get('http://localhost:8000/invoices');
+    const response = await axios.get(API_CONFIG.ENDPOINTS.INVOICES);
     return response.data;
   } catch (error) {
     console.error('Error fetching invoices:', error);
@@ -63,7 +64,7 @@ export const fetchInvoices = async () => {
 
 export const fetchInvoiceById = async (invoiceId) => {
   try {
-    const response = await axios.get(`http://localhost:8000/invoices/${invoiceId}`);
+    const response = await axios.get(`${API_CONFIG.ENDPOINTS.INVOICES}/${invoiceId}`);
     return response.data;
   } catch (error) {
     console.error(`Error fetching invoice ${invoiceId}:`, error);
@@ -73,7 +74,7 @@ export const fetchInvoiceById = async (invoiceId) => {
 
 export const deleteInvoice = async (invoiceId) => {
   try {
-    const response = await axios.delete(`http://localhost:8000/invoices/${invoiceId}`);
+    const response = await axios.delete(`${API_CONFIG.ENDPOINTS.INVOICES}/${invoiceId}`);
     return response.data;
   } catch (error) {
     console.error(`Error deleting invoice ${invoiceId}:`, error);

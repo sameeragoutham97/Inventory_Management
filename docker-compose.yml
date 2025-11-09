@@ -7,18 +7,38 @@ services:
     volumes:
       - ./backend/app:/app/app
       - ./data:/app/data
-      - ./logs:/app/logs    # Mount backend code for live reload
+      - ./logs:/app/logs
     ports:
-      - "8000:8000"              # FastAPI port
-      - "5678:5678"              # Optional: debug port for VS Code
+      - "${BACKEND_PORT:-8000}:8000"
+      - "${DEBUG_PORT:-5678}:5678"
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     environment:
       - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+      - DEBUG=${DEBUG:-True}
+      - APP_NAME=${APP_NAME:-Inventory Management API}
+      - APP_VERSION=${APP_VERSION:-1.0.0}
+      - HOST=${HOST:-0.0.0.0}
+      - PORT=8000
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///app/data/app.db}
       - DOCSTRANGE_API_KEY=${DOCSTRANGE_API_KEY}
-      - DATABASE_URL=sqlite:///app/data/app.db
-      - LOG_LEVEL=INFO
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key-change-in-production}
+      - ALGORITHM=${ALGORITHM:-HS256}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      - REFRESH_TOKEN_EXPIRE_DAYS=${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      - CORS_ORIGINS=${CORS_ORIGINS:-*}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - LOG_DIR=${LOG_DIR:-/app/logs}
+      - DATA_DIR=${DATA_DIR:-/app/data}
+      - UPLOAD_DIR=${UPLOAD_DIR:-/app/data/uploads}
+      - MAX_UPLOAD_SIZE=${MAX_UPLOAD_SIZE:-10485760}
+      - DEFAULT_USER_EMAIL=${DEFAULT_USER_EMAIL:-user@example.com}
+      - DEFAULT_USER_PASSWORD=${DEFAULT_USER_PASSWORD:-Secure11}
+      - DEFAULT_USER_NAME=${DEFAULT_USER_NAME:-Demo User}
     env_file:
       - .env
+    networks:
+      - app-network
 
   frontend:
     build:
@@ -26,26 +46,38 @@ services:
       dockerfile: Dockerfile
     container_name: frontend
     volumes:
-      - ./frontend:/app          # Mount frontend code for live reload
-      - /app/node_modules        # Prevent host from overwriting container's node_modules
+      - ./frontend:/app
+      - /app/node_modules
     ports:
-      - "3000:3000"              # React dev server
+      - "${FRONTEND_PORT:-3000}:3000"
     stdin_open: true
     tty: true
     environment:
-     - CHOKIDAR_USEPOLLING=true
-     - CHOKIDAR_INTERVAL=1000    # Increased from 1ms to 1000ms for better performance
+      - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=${CHOKIDAR_INTERVAL:-1000}
+      - REACT_APP_API_URL=${REACT_APP_API_URL:-http://localhost:8000}
+      - REACT_APP_ENVIRONMENT=${ENVIRONMENT:-development}
     command: npm start
+    depends_on:
+      - backend
+    networks:
+      - app-network
 
   sqlite-browser:
     image: linuxserver/sqlitebrowser
     container_name: sqlite-browser
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=UTC
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-UTC}
     volumes:
       - ./data:/data
     ports:
-      - "8080:3000"
+      - "${DB_BROWSER_PORT:-8080}:3000"
     restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

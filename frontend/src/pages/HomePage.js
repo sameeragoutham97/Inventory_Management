@@ -1,12 +1,18 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import Footer from '../components/Footer';
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   const handleGetStarted = () => {
-    navigate('/upload');
+    if (isAuthenticated) {
+      navigate('/dashboard');
+    } else {
+      navigate('/signup');
+    }
   };
   return (
     <div className='font-sans text-gray-800'>
@@ -14,24 +20,29 @@ export default function HomePage() {
         <div className='max-w-7xl mx-auto flex justify-between items-center'>
           <h2 className='text-2xl font-bold text-blue-700'>Invoice Extractor</h2>
           <div className='flex gap-4'>
-            <button
-              onClick={() => navigate('/upload')}
-              className='px-4 py-2 text-gray-700 hover:text-blue-700 font-semibold transition'
-            >
-              Upload
-            </button>
-            <button
-              onClick={() => navigate('/invoices')}
-              className='px-4 py-2 text-gray-700 hover:text-blue-700 font-semibold transition'
-            >
-              Invoices
-            </button>
-            <button
-              onClick={() => navigate('/logs')}
-              className='px-4 py-2 text-gray-700 hover:text-blue-700 font-semibold transition'
-            >
-              Logs
-            </button>
+            {isAuthenticated ? (
+              <button
+                onClick={() => navigate('/dashboard')}
+                className='px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-semibold transition'
+              >
+                Dashboard
+              </button>
+            ) : (
+              <>
+                <button
+                  onClick={() => navigate('/login')}
+                  className='px-4 py-2 text-gray-700 hover:text-blue-700 font-semibold transition'
+                >
+                  Login
+                </button>
+                <button
+                  onClick={() => navigate('/signup')}
+                  className='px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-semibold transition'
+                >
+                  Sign Up
+                </button>
+              </>
+            )}
           </div>
         </div>
       </nav>

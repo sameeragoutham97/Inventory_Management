@@ -9,6 +9,9 @@ class Invoice(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
+    # User relationship
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+
     # Company information
     company_name = Column(String, nullable=True)
 

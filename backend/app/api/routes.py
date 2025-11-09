@@ -3,11 +3,18 @@ from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
 from sqlalchemy.orm import Session
 from ..services import pdf_extracts, excel_utils, invoice_service, log_service
 from ..core.database import get_database
+from ..core.auth import get_current_active_user
+from ..models.user import User
 
 router = APIRouter()
 
 @router.post("/upload/pdf")
-async def upload_pdf(file: UploadFile, save_to_db: bool = True, db: Session = Depends(get_database)):
+async def upload_pdf(
+    file: UploadFile,
+    save_to_db: bool = True,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
     """
     Upload and extract data from PDF invoice.
 
@@ -32,7 +39,7 @@ async def upload_pdf(file: UploadFile, save_to_db: bool = True, db: Session = De
         # Save to database if requested
         invoice_id = None
         if save_to_db:
-            invoice = invoice_service.save_invoice_to_db(db, data, filename=file.filename)
+            invoice = invoice_service.save_invoice_to_db(db, data, filename=file.filename, user_id=current_user.id)
             invoice_id = invoice.id
 
         return {
@@ -55,7 +62,12 @@ async def upload_excel(file: UploadFile = File(...)):
 
 
 @router.get("/invoices")
-async def get_invoices(skip: int = 0, limit: int = 100, db: Session = Depends(get_database)):
+async def get_invoices(
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
     """
     Get all invoices with pagination.
 
@@ -67,7 +79,7 @@ async def get_invoices(skip: int = 0, limit: int = 100, db: Session = Depends(ge
     Returns:
         List of invoices
     """
-    invoices = invoice_service.get_all_invoices(db, skip=skip, limit=limit)
+    invoices = invoice_service.get_all_invoices(db, user_id=current_user.id, skip=skip, limit=limit)
     return {
         "status": "success",
         "count": len(invoices),
@@ -88,7 +100,11 @@ async def get_invoices(skip: int = 0, limit: int = 100, db: Session = Depends(ge
 
 
 @router.get("/invoices/{invoice_id}")
-async def get_invoice(invoice_id: int, db: Session = Depends(get_database)):
+async def get_invoice(
+    invoice_id: int,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
     """
     Get a specific invoice by ID with all items.
 
@@ -102,6 +118,10 @@ async def get_invoice(invoice_id: int, db: Session = Depends(get_database)):
     invoice = invoice_service.get_invoice_by_id(db, invoice_id)
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
+
+    # Ensure user can only access their own invoices
+    if invoice.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to access this invoice")
 
     return {
         "status": "success",
@@ -137,7 +157,11 @@ async def get_invoice(invoice_id: int, db: Session = Depends(get_database)):
 
 
 @router.delete("/invoices/{invoice_id}")
-async def delete_invoice(invoice_id: int, db: Session = Depends(get_database)):
+async def delete_invoice(
+    invoice_id: int,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
     """
     Delete an invoice and its items.
 
@@ -148,6 +172,14 @@ async def delete_invoice(invoice_id: int, db: Session = Depends(get_database)):
     Returns:
         Success status
     """
+    # First check if invoice exists and belongs to user
+    invoice = invoice_service.get_invoice_by_id(db, invoice_id)
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+
+    if invoice.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this invoice")
+
     deleted = invoice_service.delete_invoice(db, invoice_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Invoice not found")
