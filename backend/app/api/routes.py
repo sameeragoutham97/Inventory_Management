@@ -486,3 +486,85 @@ async def delete_inventory_batch(
         "message": f"Deleted {count} inventory items from batch {batch_id}",
         "deleted_count": count
     }
+
+
+# Export routes
+
+@router.get("/export/suppliers")
+async def get_supplier_codes(
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Get unique supplier codes from user's inventory.
+
+    Args:
+        db: Database session (injected)
+        current_user: Currently authenticated user (injected)
+
+    Returns:
+        List of unique supplier codes
+    """
+    supplier_codes = export_service.get_unique_supplier_codes(db, current_user.id)
+
+    return {
+        "status": "success",
+        "supplier_codes": supplier_codes,
+        "count": len(supplier_codes)
+    }
+
+
+class ExportRequest(BaseModel):
+    """Request model for export generation"""
+    invoice_ids: List[int]
+    supplier_code: str
+    outlet_name: str = "Toyworld Whangarei"
+
+
+@router.post("/export/generate")
+async def generate_export(
+    request: ExportRequest,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Generate Excel export file by matching invoices with inventory.
+
+    Args:
+        request: Export request with invoice IDs and supplier code
+        db: Database session (injected)
+        current_user: Currently authenticated user (injected)
+
+    Returns:
+        Excel file download
+    """
+    if not request.invoice_ids:
+        raise HTTPException(status_code=400, detail="No invoice IDs provided")
+
+    if not request.supplier_code:
+        raise HTTPException(status_code=400, detail="Supplier code is required")
+
+    # Generate export file
+    result = export_service.generate_export_excel(
+        db,
+        current_user.id,
+        request.invoice_ids,
+        request.supplier_code,
+        request.outlet_name
+    )
+
+    if not result['success']:
+        raise HTTPException(status_code=400, detail=result.get('error', 'Export generation failed'))
+
+    # Return file download
+    filename = f"PO_{result['supplier_code']}_{'-'.join(map(str, request.invoice_ids))}.xlsx"
+
+    return FileResponse(
+        path=result['file_path'],
+        filename=filename,
+        media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        headers={
+            "X-Matched-Count": str(result['matched_count']),
+            "X-Unmatched-Count": str(result['unmatched_count'])
+        }
+    )

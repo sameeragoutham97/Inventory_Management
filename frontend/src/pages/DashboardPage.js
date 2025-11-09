@@ -8,6 +8,7 @@ import { useFileUpload } from '../hooks/useFileUpload';
 import InvoicesPage from './InvoicesPage';
 import InventoryUploadPage from './InventoryUploadPage';
 import InventoryListPage from './InventoryListPage';
+import ExportPage from './ExportPage';
 
 const DashboardPage = () => {
   const navigate = useNavigate();
@@ -97,6 +98,16 @@ const DashboardPage = () => {
               } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors`}
             >
               My Inventory
+            </button>
+            <button
+              onClick={() => setActiveTab('export')}
+              className={`${
+                activeTab === 'export'
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors`}
+            >
+              Export
             </button>
             <button
               onClick={() => setActiveTab('profile')}
@@ -242,6 +253,12 @@ const DashboardPage = () => {
         {activeTab === 'my-inventory' && (
           <div className="bg-white rounded-lg shadow p-6">
             <InventoryListPage embedded={true} />
+          </div>
+        )}
+
+        {activeTab === 'export' && (
+          <div className="bg-white rounded-lg shadow p-6">
+            <ExportPage embedded={true} />
           </div>
         )}
 
