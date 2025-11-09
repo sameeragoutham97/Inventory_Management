@@ -8,8 +8,26 @@ from ..services import pdf_extracts, excel_utils, invoice_service, log_service, 
 from ..core.database import get_database
 from ..core.auth import get_current_active_user
 from ..models.user import User
+from ..version import __version__, RELEASE_NAME, RELEASE_DATE, BUILD_TYPE
 
 router = APIRouter()
+
+
+@router.get("/version")
+async def get_version():
+    """
+    Get application version information.
+
+    Returns:
+        Version details including app version, release name, and build info
+    """
+    return {
+        "status": "success",
+        "version": __version__,
+        "release_name": RELEASE_NAME,
+        "release_date": RELEASE_DATE,
+        "build_type": BUILD_TYPE
+    }
 
 @router.post("/upload/pdf")
 async def upload_pdf(
