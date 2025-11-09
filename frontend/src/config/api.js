@@ -9,7 +9,9 @@ export const API_CONFIG = {
   // Endpoints
   ENDPOINTS: {
     UPLOAD_PDF: `${API_BASE_URL}/upload/pdf`,
+    UPLOAD_INVENTORY: `${API_BASE_URL}/upload/inventory`,
     INVOICES: `${API_BASE_URL}/invoices`,
+    INVENTORY: `${API_BASE_URL}/inventory`,
     LOGS: `${API_BASE_URL}/logs`,
     HEALTH: `${API_BASE_URL}/health`,
     AUTH: {

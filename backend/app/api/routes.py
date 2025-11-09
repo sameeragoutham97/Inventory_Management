@@ -1,7 +1,7 @@
 import tempfile, os
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
 from sqlalchemy.orm import Session
-from ..services import pdf_extracts, excel_utils, invoice_service, log_service
+from ..services import pdf_extracts, excel_utils, invoice_service, log_service, inventory_service, inventory_excel_service
 from ..core.database import get_database
 from ..core.auth import get_current_active_user
 from ..models.user import User
@@ -59,6 +59,86 @@ async def upload_pdf(
 async def upload_excel(file: UploadFile = File(...)):
     updated_excel = excel_utils.process(file.file)
     return {"status": "excel processed"}
+
+
+@router.post("/upload/inventory")
+async def upload_inventory(
+    file: UploadFile,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Upload and process inventory Excel file.
+
+    Args:
+        file: Excel file (.xlsx or .xls) with inventory data
+        db: Database session (injected)
+        current_user: Currently authenticated user (injected)
+
+    Returns:
+        Processing results with imported item count
+    """
+    # Validate file extension
+    if not inventory_excel_service.InventoryExcelParser.validate_file_extension(file.filename):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid file type. Please upload an Excel file (.xlsx or .xls)"
+        )
+
+    # Create a temporary file to save the uploaded content
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".xlsx") as tmp_file:
+        content = await file.read()
+        tmp_file.write(content)
+        tmp_file_path = tmp_file.name
+
+    try:
+        # Parse Excel file
+        parse_result = inventory_excel_service.parse_inventory_excel(
+            tmp_file_path,
+            file.filename
+        )
+
+        if not parse_result['success']:
+            raise HTTPException(status_code=400, detail=parse_result.get('error', 'Failed to parse Excel file'))
+
+        # Save to database with duplicate detection (optimized for large files)
+        save_stats = inventory_service.save_inventory_items_to_db(
+            db,
+            parse_result['data'],
+            current_user.id
+        )
+
+        # Build success message
+        message_parts = []
+        if save_stats['new'] > 0:
+            message_parts.append(f"{save_stats['new']} new items added")
+        if save_stats['updated'] > 0:
+            message_parts.append(f"{save_stats['updated']} items updated")
+        if save_stats['skipped'] > 0:
+            message_parts.append(f"{save_stats['skipped']} items skipped (missing data)")
+
+        message = "Successfully processed inventory: " + ", ".join(message_parts) if message_parts else "No items to process"
+
+        return {
+            "success": True,
+            "message": message,
+            "total_rows": parse_result['total_rows'],
+            "new_items": save_stats['new'],
+            "updated_items": save_stats['updated'],
+            "skipped_rows": parse_result['skipped_rows'] + save_stats['skipped'],
+            "duplicate_items": save_stats['updated'],  # Items that already existed
+            "batch_id": parse_result.get('batch_id'),
+            "errors": []
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error processing inventory file: {str(e)}")
+    finally:
+        # Clean up the temporary file
+        if os.path.exists(tmp_file_path):
+            os.remove(tmp_file_path)
 
 
 @router.get("/invoices")
@@ -220,4 +300,171 @@ async def get_log_sources():
     return {
         "status": "success",
         "sources": sources
+    }
+
+
+@router.get("/inventory")
+async def get_inventory(
+    skip: int = 0,
+    limit: int = 10000,
+    product_id: str = None,
+    supplier: str = None,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Get all inventory items with optional search and pagination.
+
+    Args:
+        skip: Number of records to skip (default: 0)
+        limit: Maximum number of records to return (default: 10000)
+        product_id: Filter by product ID (optional)
+        supplier: Filter by supplier (optional)
+        db: Database session (injected)
+        current_user: Currently authenticated user (injected)
+
+    Returns:
+        List of inventory items with total count
+    """
+    # Get total count for pagination
+    total_count = inventory_service.get_inventory_count(db, current_user.id)
+
+    if product_id or supplier:
+        items = inventory_service.search_inventory(
+            db,
+            user_id=current_user.id,
+            product_id=product_id,
+            supplier=supplier,
+            skip=skip,
+            limit=limit
+        )
+    else:
+        items = inventory_service.get_all_inventory(db, user_id=current_user.id, skip=skip, limit=limit)
+
+    return {
+        "status": "success",
+        "count": len(items),
+        "total_count": total_count,
+        "inventory": [
+            {
+                "id": item.id,
+                "ProductId": item.ProductId,
+                "ManufacturerSKU": item.ManufacturerSKU,
+                "SupplierSKU": item.SupplierSKU,
+                "ShortDescription": item.ShortDescription,
+                "BuyPriceEx": item.BuyPriceEx,
+                "POSPrice": item.POSPrice,
+                "ProductType": item.ProductType,
+                "SupplierCode": item.SupplierCode,
+                "row_number": item.row_number,
+                "original_filename": item.original_filename,
+                "upload_batch_id": item.upload_batch_id,
+                "created_at": item.created_at.isoformat() if item.created_at else None
+            }
+            for item in items
+        ]
+    }
+
+
+@router.get("/inventory/{inventory_id}")
+async def get_inventory_item(
+    inventory_id: int,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Get a specific inventory item by ID.
+
+    Args:
+        inventory_id: Inventory item ID
+        db: Database session (injected)
+        current_user: Currently authenticated user (injected)
+
+    Returns:
+        Inventory item details
+    """
+    item = inventory_service.get_inventory_by_id(db, inventory_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Inventory item not found")
+
+    # Ensure user can only access their own inventory
+    if item.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to access this inventory item")
+
+    return {
+        "status": "success",
+        "inventory": {
+            "id": item.id,
+            "ProductId": item.ProductId,
+            "ManufacturerSKU": item.ManufacturerSKU,
+            "SupplierSKU": item.SupplierSKU,
+            "ShortDescription": item.ShortDescription,
+            "BuyPriceEx": item.BuyPriceEx,
+            "POSPrice": item.POSPrice,
+            "ProductType": item.ProductType,
+            "SupplierCode": item.SupplierCode,
+            "row_number": item.row_number,
+            "original_filename": item.original_filename,
+            "upload_batch_id": item.upload_batch_id,
+            "created_at": item.created_at.isoformat() if item.created_at else None,
+            "updated_at": item.updated_at.isoformat() if item.updated_at else None
+        }
+    }
+
+
+@router.delete("/inventory/{inventory_id}")
+async def delete_inventory_item(
+    inventory_id: int,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Delete a single inventory item.
+
+    Args:
+        inventory_id: Inventory item ID to delete
+        db: Database session (injected)
+        current_user: Currently authenticated user (injected)
+
+    Returns:
+        Success status
+    """
+    # First check if item exists and belongs to user
+    item = inventory_service.get_inventory_by_id(db, inventory_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Inventory item not found")
+
+    if item.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this inventory item")
+
+    deleted = inventory_service.delete_inventory_item(db, inventory_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Inventory item not found")
+
+    return {"status": "success", "message": f"Inventory item {inventory_id} deleted"}
+
+
+@router.delete("/inventory/batch/{batch_id}")
+async def delete_inventory_batch(
+    batch_id: str,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Delete all inventory items from a specific upload batch.
+
+    Args:
+        batch_id: Upload batch ID
+        db: Database session (injected)
+        current_user: Currently authenticated user (injected)
+
+    Returns:
+        Success status with count of deleted items
+    """
+    count = inventory_service.delete_inventory_batch(db, user_id=current_user.id, batch_id=batch_id)
+
+    return {
+        "status": "success",
+        "message": f"Deleted {count} inventory items from batch {batch_id}",
+        "deleted_count": count
     }

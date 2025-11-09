@@ -6,6 +6,8 @@ import FileList from '../components/FileList';
 import ProcessButton from '../components/ProcessButton';
 import { useFileUpload } from '../hooks/useFileUpload';
 import InvoicesPage from './InvoicesPage';
+import InventoryUploadPage from './InventoryUploadPage';
+import InventoryListPage from './InventoryListPage';
 
 const DashboardPage = () => {
   const navigate = useNavigate();
@@ -75,6 +77,26 @@ const DashboardPage = () => {
               } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors`}
             >
               My Invoices
+            </button>
+            <button
+              onClick={() => setActiveTab('upload-inventory')}
+              className={`${
+                activeTab === 'upload-inventory'
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors`}
+            >
+              Upload Inventory
+            </button>
+            <button
+              onClick={() => setActiveTab('my-inventory')}
+              className={`${
+                activeTab === 'my-inventory'
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors`}
+            >
+              My Inventory
             </button>
             <button
               onClick={() => setActiveTab('profile')}
@@ -208,6 +230,18 @@ const DashboardPage = () => {
         {activeTab === 'invoices' && (
           <div className="bg-white rounded-lg shadow">
             <InvoicesPage embedded={true} />
+          </div>
+        )}
+
+        {activeTab === 'upload-inventory' && (
+          <div className="bg-white rounded-lg shadow p-6">
+            <InventoryUploadPage embedded={true} />
+          </div>
+        )}
+
+        {activeTab === 'my-inventory' && (
+          <div className="bg-white rounded-lg shadow p-6">
+            <InventoryListPage embedded={true} />
           </div>
         )}
 
