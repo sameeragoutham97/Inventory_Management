@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import axios from 'axios';
+import { API_CONFIG } from '../config/api';
 
 const AuthContext = createContext(null);
 
@@ -42,7 +43,7 @@ export const AuthProvider = ({ children }) => {
           originalRequest._retry = true;
 
           try {
-            const response = await axios.post('http://localhost:8000/auth/refresh', null, {
+            const response = await axios.post(API_CONFIG.ENDPOINTS.AUTH.REFRESH, null, {
               params: { refresh_token: refreshToken }
             });
 
@@ -76,7 +77,7 @@ export const AuthProvider = ({ children }) => {
     const loadUser = async () => {
       if (accessToken) {
         try {
-          const response = await axios.get('http://localhost:8000/auth/me', {
+          const response = await axios.get(API_CONFIG.ENDPOINTS.AUTH.ME, {
             headers: { Authorization: `Bearer ${accessToken}` }
           });
           setUser(response.data);
@@ -96,7 +97,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password, rememberMe = false) => {
     try {
-      const response = await axios.post('http://localhost:8000/auth/login', {
+      const response = await axios.post(API_CONFIG.ENDPOINTS.AUTH.LOGIN, {
         email,
         password,
         remember_me: rememberMe
@@ -114,7 +115,7 @@ export const AuthProvider = ({ children }) => {
       }
 
       // Load user info
-      const userResponse = await axios.get('http://localhost:8000/auth/me', {
+      const userResponse = await axios.get(API_CONFIG.ENDPOINTS.AUTH.ME, {
         headers: { Authorization: `Bearer ${access_token}` }
       });
       setUser(userResponse.data);
@@ -132,7 +133,7 @@ export const AuthProvider = ({ children }) => {
   const signup = async (email, password, fullName) => {
     try {
       // Create account
-      await axios.post('http://localhost:8000/auth/signup', {
+      await axios.post(API_CONFIG.ENDPOINTS.AUTH.SIGNUP, {
         email,
         password,
         full_name: fullName

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import axios from 'axios';
+import { API_CONFIG } from '../config/api';
 
 export const useFileUpload = () => {
   const [files, setFiles] = useState([]);
@@ -50,7 +51,7 @@ export const useFileUpload = () => {
         formData.append('file', file);
 
         const response = await axios.post(
-          'http://localhost:8000/upload/pdf',
+          API_CONFIG.ENDPOINTS.UPLOAD_PDF,
           formData,
           {
             headers: { 'Content-Type': 'multipart/form-data' },

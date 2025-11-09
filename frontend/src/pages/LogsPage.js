@@ -18,6 +18,7 @@ import {
 import RefreshIcon from '@mui/icons-material/Refresh';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
+import { API_CONFIG } from '../config/api';
 
 const LogsPage = () => {
   const [logs, setLogs] = useState([]);
@@ -38,7 +39,7 @@ const LogsPage = () => {
     setError(null);
     try {
       const response = await fetch(
-        `http://localhost:8000/logs?source=${source}&lines=${lines}`
+        `${API_CONFIG.ENDPOINTS.LOGS}?source=${source}&lines=${lines}`
       );
       const data = await response.json();
 
