@@ -20,6 +20,10 @@ export const API_CONFIG = {
       REFRESH: `${API_BASE_URL}/auth/refresh`,
       ME: `${API_BASE_URL}/auth/me`,
     },
+    EXPORT: {
+      SUPPLIERS: `${API_BASE_URL}/export/suppliers`,
+      GENERATE: `${API_BASE_URL}/export/generate`,
+    },
   },
 };
 
