@@ -9,14 +9,17 @@ WORKDIR /app
 
 # Install system dependencies (needed for PDF/excel processing)
 RUN apt-get update && apt-get install -y \
-    build-essential \
-    libmagic-dev \
+     libmagic-dev \
     poppler-utils \
-    && rm -rf /var/lib/apt/lists/*
+    curl \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /var/cache/apt/*
 
-# Install Python dependencies
+# Install Python dependencies (with cache for faster rebuilds)
 COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --upgrade pip && \
+    pip install -r requirements.txt
 
 # Copy backend source code
 COPY backend/app ./app

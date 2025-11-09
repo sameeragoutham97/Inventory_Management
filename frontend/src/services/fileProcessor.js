@@ -38,10 +38,10 @@ export const processBatchFiles = async (files, onProgress, onStatusUpdate) => {
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
     onStatusUpdate(`Processing ${file.name} (${i + 1} of ${files.length})`);
-    
+
     const result = await processFile(file);
     results.push(result);
-    
+
     if (onProgress) {
       onProgress(i + 1, files.length);
     }
@@ -49,4 +49,34 @@ export const processBatchFiles = async (files, onProgress, onStatusUpdate) => {
 
   onStatusUpdate('Processing complete!');
   return results;
+};
+
+export const fetchInvoices = async () => {
+  try {
+    const response = await axios.get('http://localhost:8000/invoices');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching invoices:', error);
+    throw error;
+  }
+};
+
+export const fetchInvoiceById = async (invoiceId) => {
+  try {
+    const response = await axios.get(`http://localhost:8000/invoices/${invoiceId}`);
+    return response.data;
+  } catch (error) {
+    console.error(`Error fetching invoice ${invoiceId}:`, error);
+    throw error;
+  }
+};
+
+export const deleteInvoice = async (invoiceId) => {
+  try {
+    const response = await axios.delete(`http://localhost:8000/invoices/${invoiceId}`);
+    return response.data;
+  } catch (error) {
+    console.error(`Error deleting invoice ${invoiceId}:`, error);
+    throw error;
+  }
 };
