@@ -54,12 +54,10 @@ services:
         value: Demo User
 
   # Frontend Static Site
-  - type: web
+  - type: static
     name: pdf-converter-frontend
-    env: static
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: ./frontend/build
-    plan: free
     headers:
       - path: /*
         name: X-Frame-Options
