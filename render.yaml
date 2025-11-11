@@ -1,0 +1,86 @@
+services:
+  # Backend API Service
+  - type: web
+    name: pdf-converter-backend
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: 1
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: false
+      - key: APP_NAME
+        value: PDF Converter API
+      - key: APP_VERSION
+        value: 1.0.1
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 8000
+      - key: DATABASE_URL
+        value: sqlite:///app/data/app.db
+      - key: DOCSTRANGE_API_KEY
+        sync: false  # This will need to be set manually in Render dashboard
+      - key: SECRET_KEY
+        generateValue: true  # Render will generate a secure secret
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 30
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: 7
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: LOG_DIR
+        value: /app/logs
+      - key: DATA_DIR
+        value: /app/data
+      - key: UPLOAD_DIR
+        value: /app/data/uploads
+      - key: MAX_UPLOAD_SIZE
+        value: 50000000
+      - key: DEFAULT_USER_EMAIL
+        value: user@example.com
+      - key: DEFAULT_USER_PASSWORD
+        value: Secure11
+      - key: DEFAULT_USER_NAME
+        value: Demo User
+    # Persistent disk for SQLite database
+    disk:
+      name: pdf-converter-data
+      mountPath: /app/data
+      sizeGB: 1  # 1GB free storage
+
+  # Frontend Static Site
+  - type: web
+    name: pdf-converter-frontend
+    env: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/build
+    plan: free
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: REACT_APP_API_URL
+        fromService:
+          type: web
+          name: pdf-converter-backend
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: REACT_APP_ENVIRONMENT
+        value: production
