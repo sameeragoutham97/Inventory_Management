@@ -52,11 +52,6 @@ services:
         value: Secure11
       - key: DEFAULT_USER_NAME
         value: Demo User
-    # Persistent disk for SQLite database
-    disk:
-      name: pdf-converter-data
-      mountPath: /app/data
-      sizeGB: 1  # 1GB free storage
 
   # Frontend Static Site
   - type: web
