@@ -14,10 +14,26 @@ export const processFile = async (file, onProgress) => {
       }
     );
 
+    // Check for error status in response (legacy error handling)
+    if (response.data.status === 'error') {
+      console.error(`Error processing ${file.name}:`, response.data.message);
+      return {
+        fileName: file.name,
+        status: 'error',
+        error: response.data.message || 'Unknown error occurred',
+      };
+    }
+
+    // Log invoice save status
+    if (response.data.saved_to_db && response.data.invoice_id) {
+      console.log(`Invoice saved to database with ID: ${response.data.invoice_id}`);
+    }
+
     return {
       fileName: file.name,
       status: 'success',
       data: response.data,
+      invoiceId: response.data.invoice_id,
     };
   } catch (error) {
     console.error(`Error processing ${file.name}:`, error);
@@ -25,9 +41,10 @@ export const processFile = async (file, onProgress) => {
       fileName: file.name,
       status: 'error',
       error:
-        error.response && error.response.data && error.response.data.message
-          ? error.response.data.message
-          : error.message,
+        error.response?.data?.detail ||
+        error.response?.data?.message ||
+        error.message ||
+        'Failed to process file',
     };
   }
 };

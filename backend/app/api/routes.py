@@ -1,10 +1,14 @@
 import tempfile, os
+import logging
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from typing import List
 from pydantic import BaseModel
 from ..services import pdf_extracts, excel_utils, invoice_service, log_service, inventory_service, inventory_excel_service
+
+# Configure logging
+logger = logging.getLogger(__name__)
 try:
     from ..services import export_service
 except ImportError:
@@ -23,6 +27,39 @@ async def get_version():
     return {
         "status": "success",
         "version": __version__
+    }
+
+
+@router.get("/debug/invoices")
+async def debug_invoices(
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """Debug endpoint to check all invoices in database."""
+    from ..models.invoice import Invoice
+
+    # Get all invoices (not filtered by user)
+    all_invoices = db.query(Invoice).all()
+
+    # Get current user's invoices
+    user_invoices = db.query(Invoice).filter(Invoice.user_id == current_user.id).all()
+
+    return {
+        "status": "success",
+        "current_user_id": current_user.id,
+        "current_user_email": current_user.email,
+        "total_invoices_in_db": len(all_invoices),
+        "invoices_for_current_user": len(user_invoices),
+        "all_invoices": [
+            {
+                "id": inv.id,
+                "user_id": inv.user_id,
+                "company_name": inv.company_name,
+                "original_filename": inv.original_filename,
+                "created_at": inv.created_at.isoformat() if inv.created_at else None
+            }
+            for inv in all_invoices
+        ]
     }
 
 
@@ -52,13 +89,25 @@ async def upload_pdf(
 
     try:
         # Extract data from PDF
+        logger.info(f"Extracting data from PDF: {file.filename}")
         data = pdf_extracts.extract_invoice_data(tmp_file_path)
+        logger.info(f"PDF extraction completed for: {file.filename}")
 
         # Save to database if requested
         invoice_id = None
         if save_to_db:
-            invoice = invoice_service.save_invoice_to_db(db, data, filename=file.filename, user_id=current_user.id)
-            invoice_id = invoice.id
+            try:
+                logger.info(f"Saving invoice to database for user {current_user.id}")
+                invoice = invoice_service.save_invoice_to_db(db, data, filename=file.filename, user_id=current_user.id)
+                invoice_id = invoice.id
+                logger.info(f"Invoice saved successfully with ID: {invoice_id}")
+            except Exception as db_error:
+                logger.error(f"Failed to save invoice to database: {str(db_error)}")
+                db.rollback()
+                raise HTTPException(
+                    status_code=500,
+                    detail=f"Failed to save invoice to database: {str(db_error)}"
+                )
 
         return {
             "status": "success",
@@ -66,8 +115,11 @@ async def upload_pdf(
             "invoice_id": invoice_id,
             "saved_to_db": save_to_db
         }
+    except HTTPException:
+        raise
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        logger.error(f"Error processing PDF {file.filename}: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error processing PDF: {str(e)}")
     finally:
         # Clean up the temporary file
         if os.path.exists(tmp_file_path):
@@ -177,7 +229,9 @@ async def get_invoices(
     Returns:
         List of invoices
     """
+    logger.info(f"Fetching invoices for user_id: {current_user.id}")
     invoices = invoice_service.get_all_invoices(db, user_id=current_user.id, skip=skip, limit=limit)
+    logger.info(f"Found {len(invoices)} invoices for user_id: {current_user.id}")
     return {
         "status": "success",
         "count": len(invoices),
@@ -304,6 +358,24 @@ async def get_logs(source: str = "backend", lines: int = 100):
         "lines": lines,
         "logs": logs
     }
+
+
+@router.delete("/logs")
+async def clear_logs(source: str = "backend"):
+    """
+    Clear logs for a specific source.
+
+    Args:
+        source: Log source to clear (backend, frontend, sqlite-browser)
+
+    Returns:
+        Success status
+    """
+    result = log_service.clear_logs(source)
+    if result["success"]:
+        return {"status": "success", "message": result["message"]}
+    else:
+        raise HTTPException(status_code=400, detail=result["message"])
 
 
 @router.get("/logs/sources")

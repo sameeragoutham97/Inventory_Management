@@ -2,11 +2,12 @@ import os
 import subprocess
 from typing import List
 from pathlib import Path
+from ..core.config import settings
 
 
 def get_container_logs(container_name: str = "backend", lines: int = 100) -> List[str]:
     """
-    Get logs from log files (since Docker isn't available inside container).
+    Get logs from log files.
 
     Args:
         container_name: Name of the log source (backend, frontend, sqlite-browser)
@@ -15,25 +16,36 @@ def get_container_logs(container_name: str = "backend", lines: int = 100) -> Lis
     Returns:
         List of log lines
     """
+    # Use configured log directory
+    log_dir = Path(settings.LOG_DIR)
+
     # Map container names to log file paths
-    log_dir = Path("/app/logs")
     log_files = {
         "backend": log_dir / "backend.log",
         "frontend": log_dir / "frontend.log",
-        "sqlite-browser": log_dir / "sqlite-browser.log"
+        "sqlite-browser": log_dir / "sqlite-browser.log",
+        "app": log_dir / "backend.log",  # Alias for backend
     }
 
     log_file = log_files.get(container_name)
 
     if not log_file:
-        return [f"Unknown log source: {container_name}. Available: backend, frontend, sqlite-browser"]
+        return [f"Unknown log source: {container_name}. Available: {', '.join(log_files.keys())}"]
 
     if not log_file.exists():
-        return [f"Log file not found: {log_file}. Container may not have written logs yet."]
+        # Create empty log file if it doesn't exist
+        try:
+            log_dir.mkdir(parents=True, exist_ok=True)
+            log_file.touch()
+            return [f"Log file created: {log_file}. No logs yet - process some PDFs to generate logs."]
+        except Exception as e:
+            return [f"Log file not found and could not create: {log_file}. Error: {str(e)}"]
 
     try:
         with open(log_file, 'r', encoding='utf-8', errors='ignore') as f:
             all_lines = f.readlines()
+            if not all_lines:
+                return ["Log file is empty. Process some PDFs to generate logs."]
             return [line.rstrip('\n') for line in all_lines[-lines:]]
     except Exception as e:
         return [f"Error reading logs: {str(e)}"]
@@ -68,17 +80,43 @@ def get_available_logs() -> dict:
     Returns:
         Dictionary with available log sources
     """
+    log_dir = Path(settings.LOG_DIR)
+
     sources = {
-        "docker_containers": ["backend", "frontend", "sqlite-browser"],
-        "log_files": []
+        "available_sources": ["backend", "frontend", "sqlite-browser", "app"],
+        "log_files": [],
+        "log_directory": str(log_dir)
     }
 
     # Check for log files in logs directory
-    logs_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "logs")
-    if os.path.exists(logs_dir):
+    if log_dir.exists():
         sources["log_files"] = [
-            f for f in os.listdir(logs_dir)
-            if f.endswith('.log') or f.endswith('.txt')
+            f.name for f in log_dir.iterdir()
+            if f.is_file() and (f.suffix == '.log' or f.suffix == '.txt')
         ]
 
     return sources
+
+
+def clear_logs(source: str = "backend") -> dict:
+    """
+    Clear logs for a specific source.
+
+    Args:
+        source: Log source to clear
+
+    Returns:
+        Status dict
+    """
+    log_dir = Path(settings.LOG_DIR)
+    log_file = log_dir / f"{source}.log"
+
+    if not log_file.exists():
+        return {"success": False, "message": f"Log file not found: {log_file}"}
+
+    try:
+        with open(log_file, 'w', encoding='utf-8') as f:
+            f.write("")
+        return {"success": True, "message": f"Cleared logs for {source}"}
+    except Exception as e:
+        return {"success": False, "message": f"Error clearing logs: {str(e)}"}

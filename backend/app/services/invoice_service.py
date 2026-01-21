@@ -1,7 +1,10 @@
 import json
+import logging
 from datetime import datetime
 from sqlalchemy.orm import Session
 from ..models.invoice import Invoice, InvoiceItem
+
+logger = logging.getLogger(__name__)
 
 
 def save_invoice_to_db(db: Session, invoice_data: dict, filename: str = None, user_id: int = None) -> Invoice:
@@ -18,8 +21,12 @@ def save_invoice_to_db(db: Session, invoice_data: dict, filename: str = None, us
     Returns:
         Invoice: Created invoice record
     """
+    logger.info(f"Starting invoice save for file: {filename}, user_id: {user_id}")
+    logger.debug(f"Raw invoice data keys: {invoice_data.keys() if isinstance(invoice_data, dict) else 'Not a dict'}")
+
     # Detect format and normalize the data
     normalized_data = _normalize_invoice_data(invoice_data)
+    logger.info(f"Normalized invoice data - company: {normalized_data.get('company_name')}, items: {len(normalized_data.get('items', []))}")
 
     # Parse dates
     order_date = _parse_date_flexible(normalized_data.get("order_date"))
@@ -63,6 +70,7 @@ def save_invoice_to_db(db: Session, invoice_data: dict, filename: str = None, us
     db.commit()
     db.refresh(invoice)
 
+    logger.info(f"Invoice saved successfully - ID: {invoice.id}, company: {invoice.company_name}, items: {len(invoice.items)}")
     return invoice
 
 
@@ -71,6 +79,8 @@ def _normalize_invoice_data(invoice_data: dict) -> dict:
     Normalize invoice data from different API formats into a consistent structure.
     Handles both 'fields' output format and 'specified-json' format.
     """
+    logger.debug(f"Normalizing invoice data with keys: {invoice_data.keys() if isinstance(invoice_data, dict) else 'Not a dict'}")
+
     # Handle DocStrange 'fields' format (success/content wrapper)
     if "success" in invoice_data and "content" in invoice_data:
         try:
@@ -86,6 +96,7 @@ def _normalize_invoice_data(invoice_data: dict) -> dict:
                 # If there are multiple JSON objects (from page breaks), parse the first one
                 try:
                     invoice_data = json.loads(content)
+                    logger.debug(f"Parsed JSON content, new keys: {invoice_data.keys() if isinstance(invoice_data, dict) else 'Not a dict'}")
                 except json.JSONDecodeError as e:
                     # If we get "Extra data" error, it means multiple JSON objects
                     # Extract just the first complete JSON object
@@ -93,24 +104,34 @@ def _normalize_invoice_data(invoice_data: dict) -> dict:
                         # Use JSONDecoder to parse only the first object
                         decoder = json.JSONDecoder()
                         invoice_data, idx = decoder.raw_decode(content)
-                        print(f"Multi-page PDF detected - parsed first JSON object (size: {idx} chars)")
+                        logger.info(f"Multi-page PDF detected - parsed first JSON object (size: {idx} chars)")
                     else:
                         raise
             else:
                 invoice_data = content
         except Exception as e:
-            print(f"Error parsing invoice content: {e}")
-            print(f"Content preview: {content[:500] if isinstance(content, str) else 'Not a string'}")
+            logger.error(f"Error parsing invoice content: {e}")
+            logger.error(f"Content preview: {content[:500] if isinstance(content, str) else 'Not a string'}")
             pass
+
+    # Handle double-nested content wrapper: {"content": {"invoice": {...}}}
+    if "content" in invoice_data and isinstance(invoice_data["content"], dict):
+        logger.debug("Found nested 'content' wrapper, unwrapping...")
+        invoice_data = invoice_data["content"]
 
     # Check if this is the 'fields' format (has seller_info/seller_information, line_items, etc)
     if "seller_info" in invoice_data or "seller_information" in invoice_data or "line_items" in invoice_data:
+        logger.debug("Detected 'fields' format")
         return _normalize_fields_format(invoice_data)
 
     # Otherwise assume it's the old schema format (has invoice.company, etc)
     if "invoice" in invoice_data:
+        logger.debug("Detected 'invoice' schema format, extracting invoice object")
         invoice_data = invoice_data["invoice"]
+    else:
+        logger.warning(f"Unknown invoice format. Keys present: {invoice_data.keys() if isinstance(invoice_data, dict) else 'Not a dict'}")
 
+    logger.debug("Using schema format normalization")
     return _normalize_schema_format(invoice_data)
 
 
@@ -233,7 +254,12 @@ def _normalize_fields_format(data: dict) -> dict:
 
 def _normalize_schema_format(data: dict) -> dict:
     """Normalize the old schema format (invoice.company.name, etc)"""
-    return {
+    logger.debug(f"Schema format input keys: {data.keys() if isinstance(data, dict) else 'Not a dict'}")
+    logger.debug(f"Company data: {data.get('company')}")
+    logger.debug(f"Order details: {data.get('order_details')}")
+    logger.debug(f"Items count: {len(data.get('items', []))}")
+
+    result = {
         "company_name": data.get("company", {}).get("name"),
         "order_reference": data.get("order_details", {}).get("order_reference"),
         "order_no": data.get("order_details", {}).get("order_no"),
@@ -257,6 +283,9 @@ def _normalize_schema_format(data: dict) -> dict:
             for item in data.get("items", [])
         ]
     }
+
+    logger.info(f"Normalized result - company: {result.get('company_name')}, items: {len(result.get('items', []))}")
+    return result
 
 
 def _parse_date_flexible(date_str):

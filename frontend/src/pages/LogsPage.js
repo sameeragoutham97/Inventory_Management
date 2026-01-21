@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
 import {
   Box,
   Container,
@@ -18,6 +19,7 @@ import {
 import RefreshIcon from '@mui/icons-material/Refresh';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { API_CONFIG } from '../config/api';
 
 const LogsPage = () => {
@@ -38,21 +40,32 @@ const LogsPage = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(
+      const response = await axios.get(
         `${API_CONFIG.ENDPOINTS.LOGS}?source=${source}&lines=${lines}`
       );
-      const data = await response.json();
 
-      if (data.status === 'success') {
-        setLogs(data.logs);
+      if (response.data.status === 'success') {
+        setLogs(response.data.logs);
         setTimeout(scrollToBottom, 100);
       } else {
         setError('Failed to fetch logs');
       }
     } catch (err) {
-      setError(`Error fetching logs: ${err.message}`);
+      setError(`Error fetching logs: ${err.response?.data?.detail || err.message}`);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const clearLogs = async () => {
+    if (!window.confirm(`Are you sure you want to clear ${source} logs?`)) {
+      return;
+    }
+    try {
+      await axios.delete(`${API_CONFIG.ENDPOINTS.LOGS}?source=${source}`);
+      setLogs([]);
+    } catch (err) {
+      setError(`Error clearing logs: ${err.response?.data?.detail || err.message}`);
     }
   };
 
@@ -136,6 +149,16 @@ const LogsPage = () => {
             startIcon={<RefreshIcon />}
           >
             Refresh
+          </Button>
+
+          <Button
+            variant="outlined"
+            color="error"
+            onClick={clearLogs}
+            disabled={loading || autoRefresh}
+            startIcon={<DeleteIcon />}
+          >
+            Clear Logs
           </Button>
 
           <FormControlLabel

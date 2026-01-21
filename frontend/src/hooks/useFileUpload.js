@@ -58,22 +58,40 @@ export const useFileUpload = () => {
           }
         );
 
-        results.push({
-          fileName: file.name,
-          status: 'success',
-          data: response.data,
-        });
+        // Check for error status in response (legacy error handling)
+        if (response.data.status === 'error') {
+          console.error(`Error processing ${file.name}:`, response.data.message);
+          results.push({
+            fileName: file.name,
+            status: 'error',
+            error: response.data.message || 'Unknown error occurred',
+          });
+        } else {
+          results.push({
+            fileName: file.name,
+            status: 'success',
+            data: response.data,
+            invoiceId: response.data.invoice_id,
+          });
+          console.log(`Processed ${file.name}:`, response.data);
 
-        console.log(`Processed ${file.name}:`, response.data);
+          // Log invoice save status
+          if (response.data.saved_to_db && response.data.invoice_id) {
+            console.log(`Invoice saved to database with ID: ${response.data.invoice_id}`);
+          } else if (response.data.saved_to_db && !response.data.invoice_id) {
+            console.warn(`Invoice was supposed to be saved but no ID returned for: ${file.name}`);
+          }
+        }
       } catch (error) {
         console.error(`Error processing ${file.name}:`, error);
         results.push({
           fileName: file.name,
           status: 'error',
           error:
-            error.response && error.response.data && error.response.data.message
-              ? error.response.data.message
-              : error.message,
+            error.response?.data?.detail ||
+            error.response?.data?.message ||
+            error.message ||
+            'Failed to process file',
         });
       }
     }

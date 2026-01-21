@@ -1,1 +1,586 @@
 [21 Oct 2025 22:24:23] Backend container started
+2026-01-21 08:57:02 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 08:57:02 - uvicorn.error - INFO - Started server process [107]
+2026-01-21 08:57:02 - uvicorn.error - INFO - Started server process [107]
+2026-01-21 08:57:02 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 08:57:02 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 08:57:02 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 08:57:02 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 08:57:13 - uvicorn.error - INFO - Shutting down
+2026-01-21 08:57:13 - uvicorn.error - INFO - Shutting down
+2026-01-21 08:57:13 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 08:57:13 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 08:57:13 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 08:57:13 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 08:57:13 - uvicorn.error - INFO - Finished server process [107]
+2026-01-21 08:57:13 - uvicorn.error - INFO - Finished server process [107]
+2026-01-21 08:57:15 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 08:57:15 - uvicorn.error - INFO - Started server process [123]
+2026-01-21 08:57:15 - uvicorn.error - INFO - Started server process [123]
+2026-01-21 08:57:15 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 08:57:15 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 08:57:15 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 08:57:15 - app.main - INFO - Database tables created successfully
+2026-01-21 08:57:15 - app.main - INFO - Database initialization complete
+2026-01-21 08:57:15 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 08:57:15 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 08:57:32 - uvicorn.error - INFO - Shutting down
+2026-01-21 08:57:32 - uvicorn.error - INFO - Shutting down
+2026-01-21 08:57:32 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 08:57:32 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 08:57:32 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 08:57:32 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 08:57:32 - uvicorn.error - INFO - Finished server process [123]
+2026-01-21 08:57:32 - uvicorn.error - INFO - Finished server process [123]
+2026-01-21 08:57:34 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 08:57:34 - uvicorn.error - INFO - Started server process [139]
+2026-01-21 08:57:34 - uvicorn.error - INFO - Started server process [139]
+2026-01-21 08:57:34 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 08:57:34 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 08:57:34 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 08:57:34 - app.main - INFO - Database tables created successfully
+2026-01-21 08:57:34 - app.main - INFO - Database initialization complete
+2026-01-21 08:57:34 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 08:57:34 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 08:57:48 - uvicorn.error - INFO - Shutting down
+2026-01-21 08:57:48 - uvicorn.error - INFO - Shutting down
+2026-01-21 08:57:49 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 08:57:49 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 08:57:49 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 08:57:49 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 08:57:49 - uvicorn.error - INFO - Finished server process [139]
+2026-01-21 08:57:49 - uvicorn.error - INFO - Finished server process [139]
+2026-01-21 08:57:50 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 08:57:50 - uvicorn.error - INFO - Started server process [155]
+2026-01-21 08:57:50 - uvicorn.error - INFO - Started server process [155]
+2026-01-21 08:57:50 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 08:57:50 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 08:57:50 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 08:57:50 - app.main - INFO - Database tables created successfully
+2026-01-21 08:57:50 - app.main - INFO - Database initialization complete
+2026-01-21 08:57:50 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 08:57:50 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 08:59:59 - uvicorn.error - INFO - Shutting down
+2026-01-21 08:59:59 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:00:00 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:00:00 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:00:00 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:00:00 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:00:00 - uvicorn.error - INFO - Finished server process [155]
+2026-01-21 09:00:00 - uvicorn.error - INFO - Finished server process [155]
+2026-01-21 09:00:02 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 09:00:02 - uvicorn.error - INFO - Started server process [171]
+2026-01-21 09:00:02 - uvicorn.error - INFO - Started server process [171]
+2026-01-21 09:00:02 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:00:02 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:00:02 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 09:00:02 - app.main - INFO - Database tables created successfully
+2026-01-21 09:00:02 - app.main - INFO - Database initialization complete
+2026-01-21 09:00:02 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:00:02 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:00:45 - uvicorn.access - INFO - 172.20.0.1:47234 - "OPTIONS /auth/me HTTP/1.1" 200
+2026-01-21 09:00:45 - uvicorn.access - INFO - 172.20.0.1:47234 - "GET /auth/me HTTP/1.1" 200
+2026-01-21 09:01:03 - uvicorn.access - INFO - 172.20.0.1:34198 - "OPTIONS /auth/login HTTP/1.1" 200
+2026-01-21 09:01:03 - uvicorn.access - INFO - 172.20.0.1:34198 - "POST /auth/login HTTP/1.1" 200
+2026-01-21 09:01:03 - uvicorn.access - INFO - 172.20.0.1:34198 - "GET /auth/me HTTP/1.1" 200
+2026-01-21 09:01:03 - uvicorn.access - INFO - 172.20.0.1:34206 - "GET /auth/me HTTP/1.1" 200
+2026-01-21 09:01:08 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:01:08 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:01:08 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:01:08 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:01:08 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:01:08 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:01:08 - uvicorn.error - INFO - Finished server process [171]
+2026-01-21 09:01:08 - uvicorn.error - INFO - Finished server process [171]
+2026-01-21 09:01:20 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 09:01:20 - uvicorn.error - INFO - Started server process [8]
+2026-01-21 09:01:20 - uvicorn.error - INFO - Started server process [8]
+2026-01-21 09:01:20 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:01:20 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:01:20 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 09:01:20 - app.main - INFO - Database tables created successfully
+2026-01-21 09:01:20 - app.main - INFO - Database initialization complete
+2026-01-21 09:01:20 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:01:20 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:01:35 - uvicorn.access - INFO - 172.20.0.1:43638 - "GET /auth/me HTTP/1.1" 200
+2026-01-21 09:01:37 - uvicorn.access - INFO - 172.20.0.1:43638 - "OPTIONS /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:01:37 - uvicorn.access - INFO - 172.20.0.1:43638 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:01:54 - uvicorn.access - INFO - 172.20.0.1:35344 - "OPTIONS /invoices HTTP/1.1" 200
+2026-01-21 09:01:54 - uvicorn.access - INFO - 172.20.0.1:35344 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:02:03 - uvicorn.access - INFO - 172.20.0.1:34026 - "OPTIONS /upload/pdf HTTP/1.1" 200
+2026-01-21 09:02:03 - app.api.routes - INFO - Extracting data from PDF: Lego.pdf
+2026-01-21 09:02:36 - app.api.routes - INFO - PDF extraction completed for: Lego.pdf
+2026-01-21 09:02:36 - app.api.routes - INFO - Saving invoice to database for user 5
+2026-01-21 09:02:36 - app.services.invoice_service - INFO - Starting invoice save for file: Lego.pdf, user_id: 5
+2026-01-21 09:02:36 - app.services.invoice_service - INFO - Normalized invoice data - company: None, items: 0
+2026-01-21 09:02:36 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 15, company: None, items: 0
+2026-01-21 09:02:36 - app.api.routes - INFO - Invoice saved successfully with ID: 15
+2026-01-21 09:02:36 - uvicorn.access - INFO - 172.20.0.1:34026 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:02:36 - uvicorn.access - INFO - 172.20.0.1:34080 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:02:36 - uvicorn.access - INFO - 172.20.0.1:34092 - "OPTIONS /logs?source=backend&lines=1000 HTTP/1.1" 200
+2026-01-21 09:02:36 - uvicorn.access - INFO - 172.20.0.1:34092 - "GET /logs?source=backend&lines=1000 HTTP/1.1" 200
+2026-01-21 09:02:41 - uvicorn.access - INFO - 172.20.0.1:34092 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:02:47 - uvicorn.access - INFO - 172.20.0.1:40414 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:02:55 - uvicorn.access - INFO - 172.20.0.1:57318 - "GET /logs?source=backend&lines=1000 HTTP/1.1" 200
+2026-01-21 09:03:03 - uvicorn.access - INFO - 172.20.0.1:41802 - "GET /logs?source=backend&lines=1000 HTTP/1.1" 200
+2026-01-21 09:03:17 - uvicorn.access - INFO - 172.20.0.1:43130 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:03:18 - uvicorn.access - INFO - 172.20.0.1:43130 - "OPTIONS /invoices/12 HTTP/1.1" 200
+2026-01-21 09:03:18 - uvicorn.access - INFO - 172.20.0.1:43130 - "GET /invoices/12 HTTP/1.1" 200
+2026-01-21 09:04:15 - uvicorn.access - INFO - 172.20.0.1:59208 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:22 - uvicorn.access - INFO - 172.20.0.1:39010 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:24 - uvicorn.access - INFO - 172.20.0.1:39010 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:26 - uvicorn.access - INFO - 172.20.0.1:39010 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:28 - uvicorn.access - INFO - 172.20.0.1:39010 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:30 - uvicorn.access - INFO - 172.20.0.1:39010 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:32 - uvicorn.access - INFO - 172.20.0.1:39010 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:34 - uvicorn.access - INFO - 172.20.0.1:39010 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:36 - uvicorn.access - INFO - 172.20.0.1:39010 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:38 - uvicorn.access - INFO - 172.20.0.1:39010 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:40 - uvicorn.access - INFO - 172.20.0.1:39010 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:41 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:04:41 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:04:41 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:04:41 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:04:41 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:04:41 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:04:41 - uvicorn.error - INFO - Finished server process [8]
+2026-01-21 09:04:41 - uvicorn.error - INFO - Finished server process [8]
+2026-01-21 09:04:43 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 09:04:43 - uvicorn.error - INFO - Started server process [26]
+2026-01-21 09:04:43 - uvicorn.error - INFO - Started server process [26]
+2026-01-21 09:04:43 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:04:43 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:04:43 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 09:04:43 - app.main - INFO - Database tables created successfully
+2026-01-21 09:04:43 - app.main - INFO - Database initialization complete
+2026-01-21 09:04:43 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:04:43 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:04:43 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:44 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:46 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:48 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:50 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:52 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:54 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:56 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:04:58 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:05:00 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:05:00 - uvicorn.access - INFO - 172.20.0.1:43928 - "OPTIONS /logs?source=backend&lines=500 HTTP/1.1" 200
+2026-01-21 09:05:00 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=500 HTTP/1.1" 200
+2026-01-21 09:05:02 - uvicorn.access - INFO - 172.20.0.1:43928 - "GET /logs?source=backend&lines=500 HTTP/1.1" 200
+2026-01-21 09:05:06 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:05:06 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:05:06 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:05:06 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:05:06 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:05:06 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:05:06 - uvicorn.error - INFO - Finished server process [26]
+2026-01-21 09:05:06 - uvicorn.error - INFO - Finished server process [26]
+2026-01-21 09:05:08 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 09:05:08 - uvicorn.error - INFO - Started server process [42]
+2026-01-21 09:05:08 - uvicorn.error - INFO - Started server process [42]
+2026-01-21 09:05:08 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:05:08 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:05:08 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 09:05:08 - app.main - INFO - Database tables created successfully
+2026-01-21 09:05:08 - app.main - INFO - Database initialization complete
+2026-01-21 09:05:08 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:05:08 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:05:42 - uvicorn.access - INFO - 172.20.0.1:34510 - "GET /logs?source=backend&lines=500 HTTP/1.1" 200
+2026-01-21 09:05:44 - uvicorn.access - INFO - 172.20.0.1:34510 - "GET /logs?source=backend&lines=500 HTTP/1.1" 200
+2026-01-21 09:05:46 - uvicorn.access - INFO - 172.20.0.1:34510 - "GET /logs?source=backend&lines=500 HTTP/1.1" 200
+2026-01-21 09:05:49 - app.api.routes - INFO - Fetching invoices for user_id: 5
+2026-01-21 09:05:49 - app.api.routes - INFO - Found 4 invoices for user_id: 5
+2026-01-21 09:05:49 - uvicorn.access - INFO - 172.20.0.1:34510 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:06:31 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:06:31 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:06:31 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:06:31 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:06:31 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:06:31 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:06:31 - uvicorn.error - INFO - Finished server process [42]
+2026-01-21 09:06:31 - uvicorn.error - INFO - Finished server process [42]
+2026-01-21 09:07:22 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 09:07:22 - uvicorn.error - INFO - Started server process [8]
+2026-01-21 09:07:22 - uvicorn.error - INFO - Started server process [8]
+2026-01-21 09:07:22 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:07:22 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:07:22 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 09:07:22 - app.main - INFO - Database tables created successfully
+2026-01-21 09:07:22 - app.main - INFO - Database initialization complete
+2026-01-21 09:07:22 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:07:22 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:08:12 - uvicorn.access - INFO - 172.20.0.1:35578 - "POST /auth/login HTTP/1.1" 200
+2026-01-21 09:08:12 - uvicorn.access - INFO - 172.20.0.1:35578 - "GET /auth/me HTTP/1.1" 200
+2026-01-21 09:08:12 - uvicorn.access - INFO - 172.20.0.1:35582 - "GET /auth/me HTTP/1.1" 200
+2026-01-21 09:08:13 - app.api.routes - INFO - Fetching invoices for user_id: 1
+2026-01-21 09:08:13 - app.api.routes - INFO - Found 0 invoices for user_id: 1
+2026-01-21 09:08:13 - uvicorn.access - INFO - 172.20.0.1:35582 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:08:15 - uvicorn.access - INFO - 172.20.0.1:35582 - "GET /logs?source=backend&lines=100 HTTP/1.1" 200
+2026-01-21 09:08:27 - app.api.routes - INFO - Extracting data from PDF: Lego.pdf
+2026-01-21 09:09:01 - app.api.routes - INFO - PDF extraction completed for: Lego.pdf
+2026-01-21 09:09:01 - app.api.routes - INFO - Saving invoice to database for user 1
+2026-01-21 09:09:01 - app.services.invoice_service - INFO - Starting invoice save for file: Lego.pdf, user_id: 1
+2026-01-21 09:09:01 - app.services.invoice_service - INFO - Normalized invoice data - company: None, items: 0
+2026-01-21 09:09:01 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 16, company: None, items: 0
+2026-01-21 09:09:01 - app.api.routes - INFO - Invoice saved successfully with ID: 16
+2026-01-21 09:09:01 - uvicorn.access - INFO - 172.20.0.1:42498 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:09:18 - app.api.routes - INFO - Fetching invoices for user_id: 1
+2026-01-21 09:09:18 - app.api.routes - INFO - Found 1 invoices for user_id: 1
+2026-01-21 09:09:18 - uvicorn.access - INFO - 172.20.0.1:54250 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:09:19 - uvicorn.access - INFO - 172.20.0.1:54250 - "OPTIONS /invoices/16 HTTP/1.1" 200
+2026-01-21 09:09:19 - uvicorn.access - INFO - 172.20.0.1:54250 - "GET /invoices/16 HTTP/1.1" 200
+2026-01-21 09:11:02 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:11:02 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:11:02 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:11:02 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:11:02 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:11:02 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:11:02 - uvicorn.error - INFO - Finished server process [8]
+2026-01-21 09:11:02 - uvicorn.error - INFO - Finished server process [8]
+2026-01-21 09:11:04 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 09:11:04 - uvicorn.error - INFO - Started server process [26]
+2026-01-21 09:11:04 - uvicorn.error - INFO - Started server process [26]
+2026-01-21 09:11:04 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:11:04 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:11:04 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 09:11:04 - app.main - INFO - Database tables created successfully
+2026-01-21 09:11:04 - app.main - INFO - Database initialization complete
+2026-01-21 09:11:04 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:11:04 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:11:24 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:11:24 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:11:24 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:11:24 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:11:24 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:11:24 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:11:24 - uvicorn.error - INFO - Finished server process [26]
+2026-01-21 09:11:24 - uvicorn.error - INFO - Finished server process [26]
+2026-01-21 09:11:26 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 09:11:26 - uvicorn.error - INFO - Started server process [42]
+2026-01-21 09:11:26 - uvicorn.error - INFO - Started server process [42]
+2026-01-21 09:11:26 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:11:26 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:11:26 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 09:11:26 - app.main - INFO - Database tables created successfully
+2026-01-21 09:11:26 - app.main - INFO - Database initialization complete
+2026-01-21 09:11:26 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:11:26 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:11:45 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:11:45 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:11:45 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:11:45 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:11:45 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:11:45 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:11:45 - uvicorn.error - INFO - Finished server process [42]
+2026-01-21 09:11:45 - uvicorn.error - INFO - Finished server process [42]
+2026-01-21 09:11:47 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 09:11:47 - uvicorn.error - INFO - Started server process [58]
+2026-01-21 09:11:47 - uvicorn.error - INFO - Started server process [58]
+2026-01-21 09:11:47 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:11:47 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:11:47 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 09:11:47 - app.main - INFO - Database tables created successfully
+2026-01-21 09:11:47 - app.main - INFO - Database initialization complete
+2026-01-21 09:11:47 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:11:47 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:12:11 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:12:11 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:12:11 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:12:11 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:12:11 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:12:11 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:12:11 - uvicorn.error - INFO - Finished server process [58]
+2026-01-21 09:12:11 - uvicorn.error - INFO - Finished server process [58]
+2026-01-21 09:12:13 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 09:12:13 - uvicorn.error - INFO - Started server process [74]
+2026-01-21 09:12:13 - uvicorn.error - INFO - Started server process [74]
+2026-01-21 09:12:13 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:12:13 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:12:13 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 09:12:13 - app.main - INFO - Database tables created successfully
+2026-01-21 09:12:13 - app.main - INFO - Database initialization complete
+2026-01-21 09:12:13 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:12:13 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:13:08 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:13:08 - uvicorn.error - INFO - Shutting down
+2026-01-21 09:13:08 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:13:08 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-01-21 09:13:08 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:13:08 - uvicorn.error - INFO - Application shutdown complete.
+2026-01-21 09:13:08 - uvicorn.error - INFO - Finished server process [74]
+2026-01-21 09:13:08 - uvicorn.error - INFO - Finished server process [74]
+2026-01-21 09:13:52 - root - INFO - Logging configured - writing to /app/logs/backend.log
+2026-01-21 09:13:52 - uvicorn.error - INFO - Started server process [8]
+2026-01-21 09:13:52 - uvicorn.error - INFO - Started server process [8]
+2026-01-21 09:13:52 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:13:52 - uvicorn.error - INFO - Waiting for application startup.
+2026-01-21 09:13:52 - app.main - INFO - Starting PDF Converter API...
+2026-01-21 09:13:52 - app.main - INFO - Database tables created successfully
+2026-01-21 09:13:52 - app.main - INFO - Database initialization complete
+2026-01-21 09:13:52 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:13:52 - uvicorn.error - INFO - Application startup complete.
+2026-01-21 09:14:43 - uvicorn.access - INFO - 172.20.0.1:45786 - "OPTIONS /auth/me HTTP/1.1" 200
+2026-01-21 09:14:43 - uvicorn.access - INFO - 172.20.0.1:45786 - "GET /auth/me HTTP/1.1" 200
+2026-01-21 09:14:47 - uvicorn.access - INFO - 172.20.0.1:45786 - "OPTIONS /invoices HTTP/1.1" 200
+2026-01-21 09:14:47 - app.api.routes - INFO - Fetching invoices for user_id: 1
+2026-01-21 09:14:47 - app.api.routes - INFO - Found 1 invoices for user_id: 1
+2026-01-21 09:14:47 - uvicorn.access - INFO - 172.20.0.1:45786 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:14:55 - uvicorn.access - INFO - 172.20.0.1:48262 - "OPTIONS /upload/pdf HTTP/1.1" 200
+2026-01-21 09:14:55 - app.api.routes - INFO - Extracting data from PDF: Lego.pdf
+2026-01-21 09:15:28 - app.api.routes - INFO - PDF extraction completed for: Lego.pdf
+2026-01-21 09:15:28 - app.api.routes - INFO - Saving invoice to database for user 1
+2026-01-21 09:15:28 - app.services.invoice_service - INFO - Starting invoice save for file: Lego.pdf, user_id: 1
+2026-01-21 09:15:28 - app.services.invoice_service - INFO - Normalized result - company: LEGO New Zealand Ltd., items: 41
+2026-01-21 09:15:28 - app.services.invoice_service - INFO - Normalized invoice data - company: LEGO New Zealand Ltd., items: 41
+2026-01-21 09:15:28 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 17, company: LEGO New Zealand Ltd., items: 41
+2026-01-21 09:15:28 - app.api.routes - INFO - Invoice saved successfully with ID: 17
+2026-01-21 09:15:28 - uvicorn.access - INFO - 172.20.0.1:48262 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:15:34 - app.api.routes - INFO - Fetching invoices for user_id: 1
+2026-01-21 09:15:34 - app.api.routes - INFO - Found 2 invoices for user_id: 1
+2026-01-21 09:15:34 - uvicorn.access - INFO - 172.20.0.1:44172 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:15:36 - uvicorn.access - INFO - 172.20.0.1:44172 - "OPTIONS /invoices/17 HTTP/1.1" 200
+2026-01-21 09:15:36 - uvicorn.access - INFO - 172.20.0.1:44172 - "GET /invoices/17 HTTP/1.1" 200
+2026-01-21 09:16:15 - uvicorn.access - INFO - 172.20.0.1:46032 - "DELETE /invoices/16 HTTP/1.1" 200
+2026-01-21 09:16:21 - app.api.routes - INFO - Fetching invoices for user_id: 1
+2026-01-21 09:16:21 - app.api.routes - INFO - Found 1 invoices for user_id: 1
+2026-01-21 09:16:21 - uvicorn.access - INFO - 172.20.0.1:46034 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:19:38 - uvicorn.access - INFO - 172.20.0.1:39194 - "GET /auth/me HTTP/1.1" 200
+2026-01-21 09:19:40 - app.api.routes - INFO - Fetching invoices for user_id: 1
+2026-01-21 09:19:40 - app.api.routes - INFO - Found 1 invoices for user_id: 1
+2026-01-21 09:19:40 - uvicorn.access - INFO - 172.20.0.1:39194 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:19:47 - app.api.routes - INFO - Extracting data from PDF: Sweetpea.PDF
+2026-01-21 09:20:01 - app.api.routes - INFO - PDF extraction completed for: Sweetpea.PDF
+2026-01-21 09:20:01 - app.api.routes - INFO - Saving invoice to database for user 1
+2026-01-21 09:20:01 - app.services.invoice_service - INFO - Starting invoice save for file: Sweetpea.PDF, user_id: 1
+2026-01-21 09:20:01 - app.services.invoice_service - ERROR - Error parsing invoice content: Expecting value: line 1 column 1 (char 0)
+2026-01-21 09:20:01 - app.services.invoice_service - ERROR - Content preview: ## Page 1
+
+{
+  "invoice": {
+    "company": {
+      "name": "Sweetpea Marketing Ltd"
+    },
+    "order_details": {
+      "order_reference": "O/N RS Sept",
+      "order_no": 301424,
+      "order_date": "20/10/2025",
+      "invoice_date": "02/09/2025"
+    },
+    "tax_invoice_no": 301424-01,
+    "items": [
+      {
+        "article": "5VR0514A",
+        "sku_code": "8435404813246",
+        "description": "(New Sept) Eurekakids Jumping Unicorn (unit 2)",
+        "quantity": 3,
+        "unit_price_nzd"
+2026-01-21 09:20:01 - app.services.invoice_service - WARNING - Unknown invoice format. Keys present: dict_keys(['success', 'content', 'format', 'file_type', 'pages_processed', 'processing_time', 'record_id', 'processing_status', 'multiple_outputs'])
+2026-01-21 09:20:01 - app.services.invoice_service - INFO - Normalized result - company: None, items: 0
+2026-01-21 09:20:01 - app.services.invoice_service - INFO - Normalized invoice data - company: None, items: 0
+2026-01-21 09:20:01 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 18, company: None, items: 0
+2026-01-21 09:20:01 - app.api.routes - INFO - Invoice saved successfully with ID: 18
+2026-01-21 09:20:01 - uvicorn.access - INFO - 172.20.0.1:52368 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:20:07 - app.api.routes - INFO - Fetching invoices for user_id: 1
+2026-01-21 09:20:07 - app.api.routes - INFO - Found 2 invoices for user_id: 1
+2026-01-21 09:20:07 - uvicorn.access - INFO - 172.20.0.1:35872 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:20:08 - uvicorn.access - INFO - 172.20.0.1:35872 - "OPTIONS /invoices/18 HTTP/1.1" 200
+2026-01-21 09:20:08 - uvicorn.access - INFO - 172.20.0.1:35872 - "GET /invoices/18 HTTP/1.1" 200
+2026-01-21 09:20:32 - uvicorn.access - INFO - 172.20.0.1:42542 - "DELETE /invoices/18 HTTP/1.1" 200
+2026-01-21 09:20:33 - app.api.routes - INFO - Fetching invoices for user_id: 1
+2026-01-21 09:20:33 - app.api.routes - INFO - Found 1 invoices for user_id: 1
+2026-01-21 09:20:33 - uvicorn.access - INFO - 172.20.0.1:42542 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:20:39 - app.api.routes - INFO - Extracting data from PDF: Stewart Sales.pdf
+2026-01-21 09:21:06 - app.api.routes - INFO - PDF extraction completed for: Stewart Sales.pdf
+2026-01-21 09:21:06 - app.api.routes - INFO - Saving invoice to database for user 1
+2026-01-21 09:21:06 - app.services.invoice_service - INFO - Starting invoice save for file: Stewart Sales.pdf, user_id: 1
+2026-01-21 09:21:06 - app.services.invoice_service - INFO - Normalized result - company: K & K Wholesale Limited, items: 37
+2026-01-21 09:21:06 - app.services.invoice_service - INFO - Normalized invoice data - company: K & K Wholesale Limited, items: 37
+2026-01-21 09:21:06 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 18, company: K & K Wholesale Limited, items: 37
+2026-01-21 09:21:06 - app.api.routes - INFO - Invoice saved successfully with ID: 18
+2026-01-21 09:21:06 - uvicorn.access - INFO - 172.20.0.1:42552 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:21:08 - app.api.routes - INFO - Fetching invoices for user_id: 1
+2026-01-21 09:21:08 - app.api.routes - INFO - Found 2 invoices for user_id: 1
+2026-01-21 09:21:08 - uvicorn.access - INFO - 172.20.0.1:42552 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:21:10 - uvicorn.access - INFO - 172.20.0.1:42552 - "GET /invoices/18 HTTP/1.1" 200
+2026-01-21 09:22:42 - app.api.routes - INFO - Extracting data from PDF: Planet Fun.pdf
+2026-01-21 09:23:15 - app.api.routes - INFO - PDF extraction completed for: Planet Fun.pdf
+2026-01-21 09:23:15 - app.api.routes - INFO - Saving invoice to database for user 1
+2026-01-21 09:23:15 - app.services.invoice_service - INFO - Starting invoice save for file: Planet Fun.pdf, user_id: 1
+2026-01-21 09:23:15 - app.services.invoice_service - INFO - Normalized result - company: Planet Fun Limited, items: 36
+2026-01-21 09:23:15 - app.services.invoice_service - INFO - Normalized invoice data - company: Planet Fun Limited, items: 36
+2026-01-21 09:23:16 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 19, company: Planet Fun Limited, items: 36
+2026-01-21 09:23:16 - app.api.routes - INFO - Invoice saved successfully with ID: 19
+2026-01-21 09:23:16 - uvicorn.access - INFO - 172.20.0.1:55314 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:23:16 - app.api.routes - INFO - Extracting data from PDF: Holdson (1).pdf
+2026-01-21 09:23:25 - app.api.routes - INFO - PDF extraction completed for: Holdson (1).pdf
+2026-01-21 09:23:25 - app.api.routes - INFO - Saving invoice to database for user 1
+2026-01-21 09:23:25 - app.services.invoice_service - INFO - Starting invoice save for file: Holdson (1).pdf, user_id: 1
+2026-01-21 09:23:25 - app.services.invoice_service - ERROR - Error parsing invoice content: Expecting value: line 1 column 1 (char 0)
+2026-01-21 09:23:25 - app.services.invoice_service - ERROR - Content preview: ## Page 1
+
+{
+  "invoice": {
+    "company": {
+      "name": "Holdson Ltd"
+    },
+    "order_details": {
+      "order_reference": "Good Toy Allocation #24",
+      "order_no": 105860,
+      "order_date": "Nov 25",
+      "invoice_date": "09 Dec 2025"
+    },
+    "items": [
+      {
+        "article": "5721",
+        "sku_code": "5054131057216",
+        "description": "Sylvanian Families Baby Sea Friends Series Blind Bag CDU 16 NET",
+        "quantity": 64,
+        "unit_price_nzd": 6.5,
+        "net_a
+2026-01-21 09:23:25 - app.services.invoice_service - WARNING - Unknown invoice format. Keys present: dict_keys(['success', 'content', 'format', 'file_type', 'pages_processed', 'processing_time', 'record_id', 'processing_status', 'multiple_outputs'])
+2026-01-21 09:23:25 - app.services.invoice_service - INFO - Normalized result - company: None, items: 0
+2026-01-21 09:23:25 - app.services.invoice_service - INFO - Normalized invoice data - company: None, items: 0
+2026-01-21 09:23:25 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 20, company: None, items: 0
+2026-01-21 09:23:25 - app.api.routes - INFO - Invoice saved successfully with ID: 20
+2026-01-21 09:23:25 - uvicorn.access - INFO - 172.20.0.1:55314 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:23:25 - app.api.routes - INFO - Extracting data from PDF: Holdson.pdf
+2026-01-21 09:23:35 - app.api.routes - INFO - PDF extraction completed for: Holdson.pdf
+2026-01-21 09:23:35 - app.api.routes - INFO - Saving invoice to database for user 1
+2026-01-21 09:23:35 - app.services.invoice_service - INFO - Starting invoice save for file: Holdson.pdf, user_id: 1
+2026-01-21 09:23:35 - app.services.invoice_service - ERROR - Error parsing invoice content: Expecting value: line 1 column 1 (char 0)
+2026-01-21 09:23:35 - app.services.invoice_service - ERROR - Content preview: ## Page 1
+
+{
+  "invoice": {
+    "company": {
+      "name": "Holdson Ltd"
+    },
+    "order_details": {
+      "order_reference": "Good Toy Allocation #24",
+      "order_no": 105860,
+      "order_date": "Nov 25",
+      "invoice_date": "09 Dec 2025"
+    },
+    "items": [
+      {
+        "article": "5721",
+        "sku_code": "5054131057216",
+        "description": "Sylvanian Families Baby Sea Friends Series Blind Bag CDU 16 NET",
+        "quantity": 64,
+        "unit_price_nzd": 6.5,
+        "net_a
+2026-01-21 09:23:35 - app.services.invoice_service - WARNING - Unknown invoice format. Keys present: dict_keys(['success', 'content', 'format', 'file_type', 'pages_processed', 'processing_time', 'record_id', 'processing_status', 'multiple_outputs'])
+2026-01-21 09:23:35 - app.services.invoice_service - INFO - Normalized result - company: None, items: 0
+2026-01-21 09:23:35 - app.services.invoice_service - INFO - Normalized invoice data - company: None, items: 0
+2026-01-21 09:23:35 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 21, company: None, items: 0
+2026-01-21 09:23:35 - app.api.routes - INFO - Invoice saved successfully with ID: 21
+2026-01-21 09:23:35 - uvicorn.access - INFO - 172.20.0.1:55314 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:23:35 - app.api.routes - INFO - Extracting data from PDF: Harvey.pdf
+2026-01-21 09:23:42 - app.api.routes - INFO - PDF extraction completed for: Harvey.pdf
+2026-01-21 09:23:42 - app.api.routes - INFO - Saving invoice to database for user 1
+2026-01-21 09:23:42 - app.services.invoice_service - INFO - Starting invoice save for file: Harvey.pdf, user_id: 1
+2026-01-21 09:23:42 - app.services.invoice_service - ERROR - Error parsing invoice content: Expecting value: line 1 column 1 (char 0)
+2026-01-21 09:23:42 - app.services.invoice_service - ERROR - Content preview: ## Page 1
+
+{
+  "invoice": {
+    "company": {
+      "name": "Harvey Wholesale Ltd"
+    },
+    "order_details": {
+      "order_reference": "",
+      "order_no": "",
+      "order_date": "10/12/2025",
+      "invoice_date": "10/12/2025",
+      "tax_invoice_no": 111488-D01
+    },
+    "items": [
+      {
+        "article": "HL618736",
+        "sku_code": "",
+        "description": "LEAPFROG LEAPMOVE",
+        "quantity": 24,
+        "unit_price_nzd": 78.20,
+        "net_amount_nzd": 1876.80
+      }
+    
+2026-01-21 09:23:42 - app.services.invoice_service - WARNING - Unknown invoice format. Keys present: dict_keys(['success', 'content', 'format', 'file_type', 'pages_processed', 'processing_time', 'record_id', 'processing_status', 'multiple_outputs'])
+2026-01-21 09:23:42 - app.services.invoice_service - INFO - Normalized result - company: None, items: 0
+2026-01-21 09:23:42 - app.services.invoice_service - INFO - Normalized invoice data - company: None, items: 0
+2026-01-21 09:23:42 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 22, company: None, items: 0
+2026-01-21 09:23:42 - app.api.routes - INFO - Invoice saved successfully with ID: 22
+2026-01-21 09:23:42 - uvicorn.access - INFO - 172.20.0.1:55314 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:23:42 - app.api.routes - INFO - Extracting data from PDF: Croftminster (2).pdf
+2026-01-21 09:23:49 - app.api.routes - INFO - PDF extraction completed for: Croftminster (2).pdf
+2026-01-21 09:23:49 - app.api.routes - INFO - Saving invoice to database for user 1
+2026-01-21 09:23:49 - app.services.invoice_service - INFO - Starting invoice save for file: Croftminster (2).pdf, user_id: 1
+2026-01-21 09:23:49 - app.services.invoice_service - ERROR - Error parsing invoice content: Expecting value: line 1 column 1 (char 0)
+2026-01-21 09:23:49 - app.services.invoice_service - ERROR - Content preview: ## Page 1
+
+{
+  "invoice": {
+    "company": {
+      "name": "Croftminster New Zealand Pty Limited"
+    },
+    "order_details": {
+      "order_reference": "",
+      "order_no": 611024639,
+      "order_date": "27.11.25",
+      "invoice_date": "27.11.25",
+      "tax_invoice_no": 611024639
+    },
+    "items": [
+      {
+        "article": "100-10096",
+        "sku_code": "100-10096",
+        "description": "[6] Pokemon TCG Scarlet & Violet 8.5 Prismatic Evolutions Surprise Box (6)",
+        "quantity"
+2026-01-21 09:23:49 - app.services.invoice_service - WARNING - Unknown invoice format. Keys present: dict_keys(['success', 'content', 'format', 'file_type', 'pages_processed', 'processing_time', 'record_id', 'processing_status', 'multiple_outputs'])
+2026-01-21 09:23:49 - app.services.invoice_service - INFO - Normalized result - company: None, items: 0
+2026-01-21 09:23:49 - app.services.invoice_service - INFO - Normalized invoice data - company: None, items: 0
+2026-01-21 09:23:49 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 23, company: None, items: 0
+2026-01-21 09:23:49 - app.api.routes - INFO - Invoice saved successfully with ID: 23
+2026-01-21 09:23:49 - uvicorn.access - INFO - 172.20.0.1:55314 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:23:49 - app.api.routes - INFO - Extracting data from PDF: Mattel.pdf
+2026-01-21 09:23:50 - app.api.routes - INFO - PDF extraction completed for: Mattel.pdf
+2026-01-21 09:23:50 - app.api.routes - INFO - Saving invoice to database for user 1
+2026-01-21 09:23:50 - app.services.invoice_service - INFO - Starting invoice save for file: Mattel.pdf, user_id: 1
+2026-01-21 09:23:50 - app.services.invoice_service - ERROR - Error parsing invoice content: Expecting value: line 1 column 1 (char 0)
+2026-01-21 09:23:50 - app.services.invoice_service - ERROR - Content preview: 
+2026-01-21 09:23:50 - app.services.invoice_service - WARNING - Unknown invoice format. Keys present: dict_keys(['success', 'content', 'format', 'file_type', 'pages_processed', 'processing_time', 'record_id', 'processing_status', 'multiple_outputs'])
+2026-01-21 09:23:50 - app.services.invoice_service - INFO - Normalized result - company: None, items: 0
+2026-01-21 09:23:50 - app.services.invoice_service - INFO - Normalized invoice data - company: None, items: 0
+2026-01-21 09:23:50 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 24, company: None, items: 0
+2026-01-21 09:23:50 - app.api.routes - INFO - Invoice saved successfully with ID: 24
+2026-01-21 09:23:50 - uvicorn.access - INFO - 172.20.0.1:55314 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:23:50 - app.api.routes - INFO - Extracting data from PDF: Hasbro.pdf
+2026-01-21 09:24:16 - app.api.routes - INFO - PDF extraction completed for: Hasbro.pdf
+2026-01-21 09:24:16 - app.api.routes - INFO - Saving invoice to database for user 1
+2026-01-21 09:24:16 - app.services.invoice_service - INFO - Starting invoice save for file: Hasbro.pdf, user_id: 1
+2026-01-21 09:24:16 - app.services.invoice_service - INFO - Normalized result - company: Hasbro New Zealand, items: 32
+2026-01-21 09:24:16 - app.services.invoice_service - INFO - Normalized invoice data - company: Hasbro New Zealand, items: 32
+2026-01-21 09:24:16 - app.services.invoice_service - INFO - Invoice saved successfully - ID: 25, company: Hasbro New Zealand, items: 32
+2026-01-21 09:24:16 - app.api.routes - INFO - Invoice saved successfully with ID: 25
+2026-01-21 09:24:16 - uvicorn.access - INFO - 172.20.0.1:55314 - "POST /upload/pdf HTTP/1.1" 200
+2026-01-21 09:25:09 - uvicorn.access - INFO - 172.20.0.1:57758 - "OPTIONS /invoices HTTP/1.1" 200
+2026-01-21 09:25:09 - app.api.routes - INFO - Fetching invoices for user_id: 1
+2026-01-21 09:25:09 - app.api.routes - INFO - Found 9 invoices for user_id: 1
+2026-01-21 09:25:09 - uvicorn.access - INFO - 172.20.0.1:57758 - "GET /invoices HTTP/1.1" 200
+2026-01-21 09:25:11 - uvicorn.access - INFO - 172.20.0.1:57758 - "GET /invoices/17 HTTP/1.1" 200
+2026-01-21 09:25:20 - uvicorn.access - INFO - 172.20.0.1:59490 - "GET /invoices/18 HTTP/1.1" 200
+2026-01-21 09:26:03 - uvicorn.access - INFO - 172.20.0.1:55790 - "OPTIONS /invoices/19 HTTP/1.1" 200
+2026-01-21 09:26:03 - uvicorn.access - INFO - 172.20.0.1:55790 - "GET /invoices/19 HTTP/1.1" 200
+2026-01-21 09:27:02 - uvicorn.access - INFO - 172.20.0.1:37794 - "OPTIONS /invoices/20 HTTP/1.1" 200
+2026-01-21 09:27:03 - uvicorn.access - INFO - 172.20.0.1:37794 - "GET /invoices/20 HTTP/1.1" 200
+2026-01-21 09:27:04 - uvicorn.access - INFO - 172.20.0.1:37794 - "OPTIONS /invoices/21 HTTP/1.1" 200
+2026-01-21 09:27:04 - uvicorn.access - INFO - 172.20.0.1:37794 - "GET /invoices/21 HTTP/1.1" 200
+2026-01-21 09:27:05 - uvicorn.access - INFO - 172.20.0.1:37794 - "OPTIONS /invoices/22 HTTP/1.1" 200
+2026-01-21 09:27:05 - uvicorn.access - INFO - 172.20.0.1:37794 - "GET /invoices/22 HTTP/1.1" 200
+2026-01-21 09:27:06 - uvicorn.access - INFO - 172.20.0.1:37794 - "OPTIONS /invoices/23 HTTP/1.1" 200
+2026-01-21 09:27:06 - uvicorn.access - INFO - 172.20.0.1:37794 - "GET /invoices/23 HTTP/1.1" 200
+2026-01-21 09:27:06 - uvicorn.access - INFO - 172.20.0.1:37794 - "OPTIONS /invoices/24 HTTP/1.1" 200
+2026-01-21 09:27:06 - uvicorn.access - INFO - 172.20.0.1:37794 - "GET /invoices/24 HTTP/1.1" 200
+2026-01-21 09:27:07 - uvicorn.access - INFO - 172.20.0.1:37794 - "OPTIONS /invoices/25 HTTP/1.1" 200
+2026-01-21 09:27:07 - uvicorn.access - INFO - 172.20.0.1:37794 - "GET /invoices/25 HTTP/1.1" 200
+2026-01-21 09:28:26 - uvicorn.access - INFO - 172.20.0.1:50876 - "GET /invoices/24 HTTP/1.1" 200
