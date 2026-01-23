@@ -111,7 +111,6 @@ docker-compose up --build
 
 ### Still having issues?
 See detailed guides:
-- **CLAUDE.md** - Full architecture and debugging info
 - **DEBUG_SETUP.md** - Comprehensive debugging scenarios
 - **.idea/runConfigurations/README.md** - IntelliJ config details
 

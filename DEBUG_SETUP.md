@@ -162,7 +162,6 @@ This project now includes comprehensive debugging configurations for both **Inte
 
 ## Additional Resources
 
-- Full documentation: See `CLAUDE.md`
 - IntelliJ configs: See `.idea/runConfigurations/README.md`
 - FastAPI docs: http://localhost:8000/docs (when running)
 - React DevTools: Install browser extension for component inspection
