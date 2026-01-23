@@ -63,6 +63,49 @@ async def debug_invoices(
     }
 
 
+@router.post("/debug/extract")
+async def debug_extract_pdf(
+    file: UploadFile,
+    output_type: str = "markdown",
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Debug endpoint to test PDF extraction with different output types.
+
+    Args:
+        file: PDF file to upload
+        output_type: One of 'markdown', 'flat-json', 'html', 'csv', 'specified-json'
+
+    Returns:
+        Raw API extraction result
+    """
+    # Create a temporary file to save the uploaded content
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
+        content = await file.read()
+        tmp_file.write(content)
+        tmp_file_path = tmp_file.name
+
+    try:
+        logger.info(f"Debug extraction for {file.filename} with output_type={output_type}")
+
+        # Use debug extraction function
+        result = pdf_extracts.extract_invoice_data_debug(tmp_file_path, output_type=output_type)
+
+        return {
+            "status": "success",
+            "filename": file.filename,
+            "output_type": output_type,
+            "result": result
+        }
+    except Exception as e:
+        logger.error(f"Debug extraction error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        if os.path.exists(tmp_file_path):
+            os.remove(tmp_file_path)
+
+
 @router.post("/upload/pdf")
 async def upload_pdf(
     file: UploadFile,

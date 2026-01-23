@@ -86,49 +86,114 @@ def match_invoice_items_with_inventory(
             'error': f'No inventory found for supplier code: {supplier_code}'
         }
 
-    # Build lookup dictionary: SupplierSKU -> Inventory item
-    inventory_lookup = {
-        item.SupplierSKU: item
+    # Build lookup dictionaries for matching by different fields (case-insensitive)
+    # SupplierSKU lookup
+    inventory_lookup_by_supplier_sku = {
+        item.SupplierSKU.upper(): item
         for item in inventory_items
         if item.SupplierSKU
     }
 
-    logger.info(f"Built inventory lookup with {len(inventory_lookup)} items")
+    # ManufacturerSKU lookup
+    inventory_lookup_by_manufacturer_sku = {
+        item.ManufacturerSKU.upper(): item
+        for item in inventory_items
+        if item.ManufacturerSKU
+    }
+
+    # ProductId lookup
+    inventory_lookup_by_product_id = {
+        item.ProductId.upper(): item
+        for item in inventory_items
+        if item.ProductId
+    }
+
+    logger.info(f"Built inventory lookups: {len(inventory_lookup_by_supplier_sku)} SupplierSKU, {len(inventory_lookup_by_manufacturer_sku)} ManufacturerSKU, {len(inventory_lookup_by_product_id)} ProductId")
+
+    # Debug: Log sample inventory values
+    sample_supplier_skus = list(inventory_lookup_by_supplier_sku.keys())[:5]
+    sample_manufacturer_skus = list(inventory_lookup_by_manufacturer_sku.keys())[:5]
+    sample_product_ids = list(inventory_lookup_by_product_id.keys())[:5]
+    logger.info(f"Sample SupplierSKUs: {sample_supplier_skus}")
+    logger.info(f"Sample ManufacturerSKUs: {sample_manufacturer_skus}")
+    logger.info(f"Sample ProductIds: {sample_product_ids}")
 
     # Match invoice items with inventory
     matched_items = []
     unmatched_items = []
 
+    # Debug: Log first few invoice items
+    first_invoice_items = []
+    for inv in invoices[:1]:
+        for item in inv.items[:3]:
+            first_invoice_items.append({'article': item.article, 'sku': item.sku_code})
+    logger.info(f"Sample invoice items to match: {first_invoice_items}")
+
     for invoice in invoices:
         for invoice_item in invoice.items:
-            sku = invoice_item.sku_code
+            article = invoice_item.article  # Supplier's item code (e.g., "STRT0043")
+            sku = invoice_item.sku_code     # Barcode/EAN (e.g., "5702017814643")
 
-            if not sku:
-                unmatched_items.append({
-                    'invoice_id': invoice.id,
-                    'article': invoice_item.article,
-                    'description': invoice_item.description,
-                    'reason': 'No SKU code in invoice item'
-                })
-                continue
+            inventory_item = None
+            match_method = None
 
-            # Try to find matching inventory item
-            inventory_item = inventory_lookup.get(sku)
+            # Normalize for case-insensitive matching
+            article_upper = article.upper() if article else None
+            sku_upper = sku.upper() if sku else None
+
+            # Try matching by article against multiple fields
+            if article_upper:
+                # 1. article -> ManufacturerSKU (most likely match for item codes)
+                inventory_item = inventory_lookup_by_manufacturer_sku.get(article_upper)
+                if inventory_item:
+                    match_method = 'article->ManufacturerSKU'
+
+                # 2. article -> SupplierSKU
+                if not inventory_item:
+                    inventory_item = inventory_lookup_by_supplier_sku.get(article_upper)
+                    if inventory_item:
+                        match_method = 'article->SupplierSKU'
+
+                # 3. article -> ProductId
+                if not inventory_item:
+                    inventory_item = inventory_lookup_by_product_id.get(article_upper)
+                    if inventory_item:
+                        match_method = 'article->ProductId'
+
+            # Try matching by sku_code (barcode) against multiple fields
+            if not inventory_item and sku_upper:
+                # 4. sku -> SupplierSKU (barcodes often stored here)
+                inventory_item = inventory_lookup_by_supplier_sku.get(sku_upper)
+                if inventory_item:
+                    match_method = 'sku->SupplierSKU'
+
+                # 5. sku -> ManufacturerSKU
+                if not inventory_item:
+                    inventory_item = inventory_lookup_by_manufacturer_sku.get(sku_upper)
+                    if inventory_item:
+                        match_method = 'sku->ManufacturerSKU'
+
+                # 6. sku -> ProductId
+                if not inventory_item:
+                    inventory_item = inventory_lookup_by_product_id.get(sku_upper)
+                    if inventory_item:
+                        match_method = 'sku->ProductId'
 
             if inventory_item:
                 matched_items.append({
                     'invoice_id': invoice.id,
                     'invoice_item': invoice_item,
                     'inventory_item': inventory_item,
-                    'quantity': invoice_item.quantity
+                    'quantity': invoice_item.quantity,
+                    'match_method': match_method
                 })
             else:
                 unmatched_items.append({
                     'invoice_id': invoice.id,
+                    'article': article,
                     'sku': sku,
-                    'article': invoice_item.article,
                     'description': invoice_item.description,
-                    'reason': f'SKU not found in {supplier_code} inventory'
+                    'reason': f'No match found in {supplier_code} inventory (tried article: {article}, sku: {sku})'
                 })
 
     logger.info(f"Matched {len(matched_items)} items, {len(unmatched_items)} unmatched")

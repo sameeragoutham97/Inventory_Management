@@ -20,7 +20,7 @@ class Invoice(Base):
     order_no = Column(Integer, nullable=True)
     order_date = Column(Date, nullable=True)
     invoice_date = Column(Date, nullable=True)
-    tax_invoice_no = Column(Integer, nullable=True)
+    tax_invoice_no = Column(String, nullable=True)  # Keep full invoice number with separators
 
     # Totals
     amount_excl_gst = Column(Float, nullable=True)

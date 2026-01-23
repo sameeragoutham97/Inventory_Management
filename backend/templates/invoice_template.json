@@ -1,52 +1,436 @@
 {
-    "invoice": {
-        "company": { "name": { "type": "string" } },
-        "order_details": {
-            "order_reference": { "type": "string" },
-            "order_no": { "type": "number" },
-            "order_date": { "type": "string", "format": "date" },
-            "invoice_date": { "type": "string", "format": "date" },
-            "tax_invoice_no": { "type": "number" }
-        },
-        "items": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "article": {
-                        "type": "string",
-                        "description": "Supplier's article or item number, can be numeric or alphanumeric (e.g., 6526959 or FG3000)"
-                    },
-                    "sku_code": {
-                        "type": "string",
-                        "description": "Customer's SKU code, article number, or EAN barcode. May be labeled as 'Your Art. No.', 'Your Article No.', 'Item Code', 'SKU', 'SKU Code', 'EAN', 'Barcode', 'Customer Art No', 'Customer Item Number', or 'Your Art. No. / EAN'. Extract the value from this column."
-                    },
-                    "description": { "type": "string" },
-                    "quantity": { "type": "number" },
-                    "unit_price_nzd": {
-                        "type": "number",
-                        "description": "Unit price, may also be labeled as Price, Unit Price, or Price Each"
-                    },
-                    "net_amount_nzd": {
-                        "type": "number",
-                        "description": "Line item total amount, may also be labeled as Amount, Total, Line Total, Net Amount, or Extended Price"
-                    }
-                },
-                "required": ["article", "description", "quantity", "unit_price_nzd", "net_amount_nzd"]
-            }
-        },
-        "totals": {
-            "type": "object",
-            "properties": {
-                "amount_excl_gst": { "type": "number" },
-                "gst_rate": { "type": "number" },
-                "gst_amount": { "type": "number" },
-                "amount_incl_gst": { "type": "number" }
-            }
-        },
-        "payment_terms": {
-            "type": "object",
-            "properties": { "due_date": { "type": "string", "format": "date" } }
+  "document_type": {
+    "type": "string",
+    "description": "Type of document (e.g., 'tax_invoice', 'invoice', 'credit_note')"
+  },
+  "supplier": {
+    "type": "object",
+    "description": "Seller/Supplier/Vendor company information",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Company name of the supplier/seller/vendor (e.g., 'LEGO New Zealand Ltd.', 'Mattel (NZ) Limited', 'Holdson Ltd', 'Harvey Wholesale Ltd', 'SSS Toys K & K Wholesale Limited', 'Croftminster New Zealand Pty Limited', 'Modern Brands Limited', 'Voodle Limited', 'Triton Sourcing & Distribution Ltd')"
+      },
+      "nzbn": {
+        "type": "string",
+        "description": "New Zealand Business Number"
+      },
+      "gst_number": {
+        "type": "string",
+        "description": "GST/Tax registration number"
+      },
+      "address": {
+        "type": "object",
+        "description": "Supplier address",
+        "properties": {
+          "po_box": { "type": "string", "description": "PO Box address" },
+          "po_box_city": { "type": "string", "description": "City for PO Box if different from main address" },
+          "street": { "type": "string" },
+          "suburb": { "type": "string" },
+          "city": { "type": "string" },
+          "postcode": { "type": "string" },
+          "country": { "type": "string" }
         }
+      },
+      "contact": {
+        "type": "object",
+        "description": "Supplier contact information",
+        "properties": {
+          "phone": { "type": "string", "description": "Phone number" },
+          "fax": { "type": "string", "description": "Fax number" },
+          "email": { "type": "string", "description": "Email address" },
+          "website": { "type": "string", "description": "Website URL" }
+        }
+      },
+      "bank_details": {
+        "type": "object",
+        "description": "Supplier bank account details for payment",
+        "properties": {
+          "bank_name": { "type": "string", "description": "Bank name" },
+          "account_name": { "type": "string", "description": "Account holder name" },
+          "account_number": { "type": "string", "description": "Bank account number" },
+          "swift_code": { "type": "string", "description": "SWIFT/BIC code for international transfers" },
+          "payment_method": { "type": "string", "description": "Preferred payment method (e.g., 'Direct Credit', 'EFT')" },
+          "payment_reference_instruction": { "type": "string", "description": "Instructions for payment reference" }
+        }
+      }
     }
+  },
+  "invoice": {
+    "type": "object",
+    "description": "Invoice header information",
+    "properties": {
+      "invoice_number": {
+        "type": "string",
+        "description": "Invoice number, tax invoice number, or document number"
+      },
+      "invoice_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Date of the invoice"
+      },
+      "order_number": {
+        "type": "string",
+        "description": "Customer order number, PO number, or order reference"
+      },
+      "customer_po_number": {
+        "type": "string",
+        "description": "Customer PO number or purchase order reference"
+      },
+      "purchase_order_number": {
+        "type": "string",
+        "description": "Purchase order number"
+      },
+      "delivery_number": {
+        "type": "string",
+        "description": "Delivery or dispatch number"
+      },
+      "reference": {
+        "type": "string",
+        "description": "Additional reference number or code"
+      },
+      "order_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Date the order was placed"
+      },
+      "due_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Payment due date"
+      },
+      "payment_due_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Payment due date (alternative field)"
+      },
+      "payment_terms": {
+        "type": "string",
+        "description": "Payment terms (e.g., 'End of next month', 'Net 30', '30 EOM')"
+      },
+      "packing_slip_number": {
+        "type": "string",
+        "description": "Packing slip or delivery note number"
+      },
+      "tracking_code": {
+        "type": "string",
+        "description": "Shipping tracking code or consignment number"
+      },
+      "customer_number": {
+        "type": "string",
+        "description": "Customer account number or ID"
+      },
+      "currency": {
+        "type": "string",
+        "description": "Currency code (e.g., 'NZD', 'AUD')"
+      },
+      "page_number": {
+        "type": "string",
+        "description": "Page number of the invoice document"
+      },
+      "sales_employee": {
+        "type": "string",
+        "description": "Sales representative or employee name"
+      },
+      "customer_order_number": {
+        "type": "string",
+        "description": "Customer's order number (may differ from supplier order number)"
+      },
+      "sales_program": {
+        "type": "string",
+        "description": "Sales program or campaign name"
+      },
+      "promotion_code": {
+        "type": "string",
+        "description": "Promotion or discount code applied"
+      },
+      "account_number": {
+        "type": "string",
+        "description": "Customer account number on invoice"
+      },
+      "report_type": {
+        "type": "string",
+        "description": "Report type or document classification"
+      }
+    }
+  },
+  "customer": {
+    "type": "object",
+    "description": "Bill-to customer information",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Customer/Buyer company name"
+      },
+      "store_name": {
+        "type": "string",
+        "description": "Store or location name"
+      },
+      "store_number": {
+        "type": "string",
+        "description": "Store or branch number"
+      },
+      "customer_number": {
+        "type": "string",
+        "description": "Customer account number or ID"
+      },
+      "customer_code": {
+        "type": "string",
+        "description": "Customer code (alternative to customer_number)"
+      },
+      "address": {
+        "type": "object",
+        "properties": {
+          "street": { "type": "string" },
+          "suburb": { "type": "string" },
+          "city": { "type": "string" },
+          "postcode": { "type": "string" },
+          "country": { "type": "string" }
+        }
+      }
+    }
+  },
+  "ship_to": {
+    "type": "object",
+    "description": "Ship-to/Delivery address information",
+    "properties": {
+      "store_name": {
+        "type": "string",
+        "description": "Store or location name"
+      },
+      "store_number": {
+        "type": "string",
+        "description": "Store or branch number"
+      },
+      "address": {
+        "type": "object",
+        "properties": {
+          "street": { "type": "string" },
+          "suburb": { "type": "string" },
+          "city": { "type": "string" },
+          "postcode": { "type": "string" },
+          "country": { "type": "string" }
+        }
+      }
+    }
+  },
+  "delivery": {
+    "type": "object",
+    "description": "Delivery information",
+    "properties": {
+      "delivery_to": {
+        "type": "string",
+        "description": "Delivery destination name/reference"
+      },
+      "delivery_address_same_as_customer": {
+        "type": "boolean",
+        "description": "Whether delivery address is same as customer address"
+      },
+      "delivery_address": {
+        "type": "object",
+        "description": "Delivery address if different from customer",
+        "properties": {
+          "street": { "type": "string" },
+          "suburb": { "type": "string" },
+          "city": { "type": "string" },
+          "postcode": { "type": "string" },
+          "country": { "type": "string" }
+        }
+      }
+    }
+  },
+  "line_items": {
+    "type": "array",
+    "description": "List of invoice line items/products",
+    "items": {
+      "type": "object",
+      "properties": {
+        "item_code": {
+          "type": "string",
+          "description": "Supplier's item code, article number, product code, or material number"
+        },
+        "supplier_code": {
+          "type": "string",
+          "description": "Supplier's product code (alternative to item_code)"
+        },
+        "product_code": {
+          "type": "string",
+          "description": "Product code or SKU from supplier"
+        },
+        "product_name": {
+          "type": "string",
+          "description": "Product name or title"
+        },
+        "product_description": {
+          "type": "string",
+          "description": "Product description (alternative to description)"
+        },
+        "sku_code": {
+          "type": "string",
+          "description": "Customer SKU code"
+        },
+        "barcode": {
+          "type": "string",
+          "description": "EAN, UPC, or barcode number"
+        },
+        "description": {
+          "type": "string",
+          "description": "Product description"
+        },
+        "unit_of_measure": {
+          "type": "string",
+          "description": "Unit of measure (e.g., 'each', 'box', 'carton')"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity ordered/shipped"
+        },
+        "quantity_each": {
+          "type": "number",
+          "description": "Quantity in each units (alternative to quantity)"
+        },
+        "quantity_ordered": {
+          "type": "number",
+          "description": "Quantity ordered"
+        },
+        "quantity_delivered": {
+          "type": "number",
+          "description": "Quantity delivered"
+        },
+        "quantity_supplied": {
+          "type": "number",
+          "description": "Quantity supplied"
+        },
+        "shipped_quantity": {
+          "type": "number",
+          "description": "Quantity actually shipped"
+        },
+        "back_order_quantity": {
+          "type": "number",
+          "description": "Quantity on back order"
+        },
+        "backorder_quantity": {
+          "type": "number",
+          "description": "Quantity on backorder (alternative field)"
+        },
+        "unit_price": {
+          "type": "number",
+          "description": "Price per unit (excluding tax/GST)"
+        },
+        "unit_price_excl_gst": {
+          "type": "number",
+          "description": "Unit price excluding GST"
+        },
+        "net_unit_price": {
+          "type": "number",
+          "description": "Net unit price after discounts"
+        },
+        "list_price": {
+          "type": "number",
+          "description": "List price before discounts"
+        },
+        "unit_discount": {
+          "type": "number",
+          "description": "Discount amount per unit"
+        },
+        "discount_percentage": {
+          "type": "number",
+          "description": "Discount percentage applied to this line"
+        },
+        "discount_percent": {
+          "type": "number",
+          "description": "Discount percent (alternative field name)"
+        },
+        "line_total": {
+          "type": "number",
+          "description": "Total amount for this line"
+        },
+        "line_total_excl_gst": {
+          "type": "number",
+          "description": "Line total excluding GST"
+        },
+        "line_total_incl_gst": {
+          "type": "number",
+          "description": "Line total including GST"
+        },
+        "extended_price": {
+          "type": "number",
+          "description": "Extended price (alternative to line_total)"
+        },
+        "line_subtotal": {
+          "type": "number",
+          "description": "Subtotal for this line (may be same as line_total)"
+        },
+        "gst_amount": {
+          "type": "number",
+          "description": "GST/Tax amount for this line item"
+        }
+      },
+      "required": ["quantity"]
+    }
+  },
+  "totals": {
+    "type": "object",
+    "description": "Invoice totals and summary",
+    "properties": {
+      "product_cost": {
+        "type": "number",
+        "description": "Total product cost before freight and GST"
+      },
+      "freight": {
+        "type": "number",
+        "description": "Freight/shipping charges"
+      },
+      "subtotal": {
+        "type": "number",
+        "description": "Subtotal before GST"
+      },
+      "subtotal_excluding_gst": {
+        "type": "number",
+        "description": "Subtotal excluding GST (same as subtotal)"
+      },
+      "gst_percentage": {
+        "type": "number",
+        "description": "GST/Tax percentage (e.g., 15 for 15%)"
+      },
+      "gst_rate": {
+        "type": "number",
+        "description": "GST/Tax rate as decimal (e.g., 0.15)"
+      },
+      "gst_amount": {
+        "type": "number",
+        "description": "Total GST/Tax amount"
+      },
+      "total": {
+        "type": "number",
+        "description": "Grand total including GST"
+      },
+      "invoice_total": {
+        "type": "number",
+        "description": "Invoice total (same as total)"
+      },
+      "total_amount_payable": {
+        "type": "number",
+        "description": "Total amount payable"
+      },
+      "currency": {
+        "type": "string",
+        "description": "Currency code"
+      }
+    }
+  },
+  "metadata": {
+    "type": "object",
+    "description": "Additional metadata about the extraction",
+    "properties": {
+      "multi_line_items": {
+        "type": "boolean",
+        "description": "Whether invoice has multiple line items"
+      },
+      "confidence_required": {
+        "type": "boolean",
+        "description": "Whether confidence scores are required"
+      }
+    }
+  }
 }
