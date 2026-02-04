@@ -126,7 +126,7 @@ const ExportPage = ({ embedded = false }) => {
       link.href = url;
       link.setAttribute(
         'download',
-        `PO_${selectedSupplier}_${selectedInvoices.join('-')}.xlsx`
+        `PO_${selectedSupplier}.zip`
       );
       document.body.appendChild(link);
       link.click();

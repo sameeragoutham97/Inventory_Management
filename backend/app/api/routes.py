@@ -688,13 +688,13 @@ async def generate_export(
     if not result['success']:
         raise HTTPException(status_code=400, detail=result.get('error', 'Export generation failed'))
 
-    # Return file download
-    filename = f"PO_{result['supplier_code']}_{'-'.join(map(str, request.invoice_ids))}.xlsx"
+    # Return ZIP file download
+    filename = f"PO_{result['supplier_code']}.zip"
 
     return FileResponse(
         path=result['file_path'],
         filename=filename,
-        media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        media_type='application/zip',
         headers={
             "X-Matched-Count": str(result['matched_count']),
             "X-Unmatched-Count": str(result['unmatched_count'])

@@ -3,6 +3,7 @@ Export service to generate purchase order Excel files by matching invoices with 
 """
 
 import os
+import zipfile
 from typing import List, Dict, Any
 from sqlalchemy.orm import Session
 import openpyxl
@@ -207,6 +208,131 @@ def match_invoice_items_with_inventory(
     }
 
 
+def _generate_unmatched_excel(
+    unmatched_items: List[Dict[str, Any]],
+    supplier_code: str,
+    invoice_ids: List[int],
+    db: Session,
+    user_id: int,
+    outlet_name: str = "Toyworld Whangarei"
+) -> str:
+    """
+    Generate an Excel file for unmatched invoice items using the same template
+    format as the matched Excel file.
+
+    Args:
+        unmatched_items: List of unmatched item dicts from matching
+        supplier_code: Supplier code
+        invoice_ids: List of invoice IDs (used to look up full invoice item data)
+        db: Database session
+        user_id: User ID
+        outlet_name: Outlet name for the purchase order
+
+    Returns:
+        Path to the generated Excel file
+    """
+    # Load the same template as matched
+    wb = openpyxl.load_workbook(TEMPLATE_PATH)
+
+    # Get sheets
+    product_master_sheet = wb['Product Master']
+
+    # Rename second sheet to supplier code (or create if doesn't exist)
+    if len(wb.sheetnames) > 1:
+        supplier_sheet = wb[wb.sheetnames[1]]
+        supplier_sheet.title = supplier_code
+    else:
+        supplier_sheet = wb.create_sheet(supplier_code)
+
+    # Update outlet and supplier in supplier sheet
+    supplier_sheet['B3'] = outlet_name
+    supplier_sheet['B4'] = supplier_code
+
+    # Build a lookup of invoice items by (article, sku) for price/quantity data
+    invoices = db.query(Invoice).filter(
+        Invoice.id.in_(invoice_ids),
+        Invoice.user_id == user_id
+    ).all()
+
+    invoice_item_lookup = {}
+    for invoice in invoices:
+        for item in invoice.items:
+            key = (item.article, item.sku_code)
+            invoice_item_lookup[key] = item
+
+    # Write data to Product Master sheet (starting from row 11)
+    master_row = 11
+    written_skus = set()
+
+    for unmatched in unmatched_items:
+        article = unmatched.get('article', '')
+        sku = unmatched.get('sku', '')
+        description = unmatched.get('description', '')
+        supplier_sku = sku if sku else article
+
+        # Avoid duplicates in Product Master
+        if supplier_sku in written_skus:
+            continue
+
+        inv_item = invoice_item_lookup.get((article, sku))
+        unit_price = inv_item.unit_price_nzd if inv_item else None
+
+        product_master_sheet[f'A{master_row}'] = None  # ProductId: empty (new product)
+        product_master_sheet[f'B{master_row}'] = article  # ManufacturerSKU
+        product_master_sheet[f'C{master_row}'] = supplier_sku  # SupplierSKU
+        product_master_sheet[f'D{master_row}'] = description  # ShortDescription
+        # Columns E-J: Size, Colour, Season, Custom1, Custom2, Custom3
+        product_master_sheet[f'K{master_row}'] = None  # SupplierBuy
+        product_master_sheet[f'L{master_row}'] = unit_price if unit_price else 0  # BuyPriceEx
+        product_master_sheet[f'M{master_row}'] = None  # DirectCosts
+        product_master_sheet[f'N{master_row}'] = None  # RRP
+        product_master_sheet[f'O{master_row}'] = 0  # POSPriceMarkupTarget
+        product_master_sheet[f'P{master_row}'] = 0  # POSPrice
+        # Column Q-S: WebPrice, DiscountPrice, DiscountEnd
+        product_master_sheet[f'T{master_row}'] = 'Product'  # ProductType
+        # Columns U-AB: WebstoreMenuID, LongDescription, WarrantyDetails, LeadTime, CartonQty, CoreProduct, Manufacturer, Brand
+        product_master_sheet[f'AC{master_row}'] = supplier_code  # SupplierCode
+        # Columns AD-AN: Length, Depth, Breadth, ShippingCubic, Weight, Freight, RequiresAssembly, Disabled, ExportToWebService, Attribute:Secondary Brand, Channel:Store1
+        product_master_sheet[f'AO{master_row}'] = supplier_sku  # SupplierSKU2
+
+        written_skus.add(supplier_sku)
+        master_row += 1
+
+    # Write data to Supplier sheet (starting from row 11)
+    supplier_row = 11
+
+    for unmatched in unmatched_items:
+        article = unmatched.get('article', '')
+        sku = unmatched.get('sku', '')
+        description = unmatched.get('description', '')
+        supplier_sku = sku if sku else article
+
+        inv_item = invoice_item_lookup.get((article, sku))
+        quantity = inv_item.quantity if inv_item else 0
+        unit_price = inv_item.unit_price_nzd if inv_item else 0
+
+        supplier_sheet[f'A{supplier_row}'] = None  # ProductId
+        supplier_sheet[f'B{supplier_row}'] = article  # ManufacturerSKU
+        supplier_sheet[f'C{supplier_row}'] = supplier_sku  # SupplierSKU
+        supplier_sheet[f'D{supplier_row}'] = description  # ShortDescription
+        supplier_sheet[f'E{supplier_row}'] = supplier_sku  # SupplierSKU2
+        supplier_sheet[f'F{supplier_row}'] = quantity  # Qty from invoice
+        supplier_sheet[f'G{supplier_row}'] = unit_price  # SupplierBuy
+
+        supplier_row += 1
+
+    # Save to temporary file
+    temp_file = tempfile.NamedTemporaryFile(
+        delete=False,
+        suffix='.xlsx',
+        prefix=f'{supplier_code}_unmatched_'
+    )
+    wb.save(temp_file.name)
+    temp_file.close()
+
+    return temp_file.name
+
+
 def generate_export_excel(
     db: Session,
     user_id: int,
@@ -315,25 +441,54 @@ def generate_export_excel(
 
             supplier_row += 1
 
-        # Save to temporary file
-        temp_file = tempfile.NamedTemporaryFile(
+        # Save matched Excel to temporary file
+        matched_file = tempfile.NamedTemporaryFile(
             delete=False,
             suffix='.xlsx',
+            prefix=f'{supplier_code}_matched_'
+        )
+        wb.save(matched_file.name)
+        matched_file.close()
+
+        logger.info(f"Matched export file created: {matched_file.name}")
+
+        # Generate unmatched Excel in inventory-upload format
+        unmatched_items = match_result['unmatched_items']
+        unmatched_file_path = None
+
+        if unmatched_items:
+            unmatched_file_path = _generate_unmatched_excel(
+                unmatched_items, supplier_code, invoice_ids, db, user_id, outlet_name
+            )
+            logger.info(f"Unmatched export file created: {unmatched_file_path}")
+
+        # Bundle into ZIP
+        zip_file = tempfile.NamedTemporaryFile(
+            delete=False,
+            suffix='.zip',
             prefix=f'PO_{supplier_code}_'
         )
+        zip_file.close()
 
-        wb.save(temp_file.name)
-        temp_file.close()
+        with zipfile.ZipFile(zip_file.name, 'w', zipfile.ZIP_DEFLATED) as zf:
+            zf.write(matched_file.name, f'{supplier_code}_matched.xlsx')
+            if unmatched_file_path:
+                zf.write(unmatched_file_path, f'{supplier_code}_unmatched.xlsx')
 
-        logger.info(f"Export file created: {temp_file.name}")
+        # Clean up individual Excel files
+        os.unlink(matched_file.name)
+        if unmatched_file_path:
+            os.unlink(unmatched_file_path)
+
+        logger.info(f"ZIP export file created: {zip_file.name}")
 
         return {
             'success': True,
-            'file_path': temp_file.name,
+            'file_path': zip_file.name,
             'matched_count': len(matched_items),
             'unique_products': len(written_skus),
-            'unmatched_count': len(match_result['unmatched_items']),
-            'unmatched_items': match_result['unmatched_items'],
+            'unmatched_count': len(unmatched_items),
+            'unmatched_items': unmatched_items,
             'supplier_code': supplier_code
         }
 
