@@ -148,6 +148,36 @@ const DashboardPage = () => {
               />
             </div>
 
+            {/* Supported Suppliers */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <h3 className="text-sm font-semibold text-blue-900 mb-2">Supported Supplier Invoices</h3>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  'LEGO',
+                  'Mattel',
+                  'Holdson',
+                  'Harvey Wholesale',
+                  'Croftminster',
+                  'Modern Brands',
+                  'Voodle',
+                  'SSS Toys / K&K Wholesale',
+                  'Sweetpea',
+                  'Triton Sourcing',
+                  'Logicali',
+                ].map((supplier) => (
+                  <span
+                    key={supplier}
+                    className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                  >
+                    {supplier}
+                  </span>
+                ))}
+              </div>
+              <p className="text-xs text-blue-700 mt-2">
+                Only PDF invoices from these suppliers are currently supported.
+              </p>
+            </div>
+
             {/* Selected Files Section - Only show when files are selected */}
             {files.length > 0 && (
               <div className="bg-white rounded-lg shadow p-6">

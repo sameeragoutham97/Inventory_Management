@@ -6,6 +6,7 @@ services:
     container_name: backend
     volumes:
       - ./backend/app:/app/app
+      - ./backend/templates:/app/templates
       - ./data:/app/data
       - ./logs:/app/logs
     ports:

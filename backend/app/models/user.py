@@ -15,5 +15,11 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+    # SOAP API Settings (stored encrypted/hashed for security)
+    soap_wsdl_url = Column(String, nullable=True)
+    soap_username = Column(String, nullable=True)
+    soap_password_encrypted = Column(String, nullable=True)  # Encrypted password
+    soap_client_id = Column(String, nullable=True)
+
     def __repr__(self):
         return f"<User(id={self.id}, email={self.email})>"

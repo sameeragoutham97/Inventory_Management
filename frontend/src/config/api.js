@@ -19,10 +19,15 @@ export const API_CONFIG = {
       SIGNUP: `${API_BASE_URL}/auth/signup`,
       REFRESH: `${API_BASE_URL}/auth/refresh`,
       ME: `${API_BASE_URL}/auth/me`,
+      PROFILE: `${API_BASE_URL}/auth/profile`,
+      SOAP_SETTINGS: `${API_BASE_URL}/auth/soap-settings`,
+      SOAP_CREDENTIALS: `${API_BASE_URL}/auth/soap-settings/credentials`,
     },
     EXPORT: {
       SUPPLIERS: `${API_BASE_URL}/export/suppliers`,
       GENERATE: `${API_BASE_URL}/export/generate`,
+      UPDATE_SYSTEM: `${API_BASE_URL}/export/update-system`,
+      TEST_SOAP_CONNECTION: `${API_BASE_URL}/export/test-soap-connection`,
     },
   },
 };

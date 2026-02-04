@@ -252,6 +252,7 @@ def _normalize_unified_format(data: dict) -> dict:
     # Extract order number/reference - check multiple fields
     order_reference = (
         invoice_details.get("order_number") or
+        invoice_details.get("customer_order_reference") or  # New LEGO template field
         invoice_details.get("customer_po_number") or  # Holdson uses this
         invoice_details.get("purchase_order_number") or  # Voodle uses this
         invoice_details.get("reference") or  # Holdson fallback
@@ -286,41 +287,63 @@ def _normalize_unified_format(data: dict) -> dict:
         data.get("payment_due_date")
     )
 
-    # Extract totals - handle all variations
-    subtotal = (
-        totals.get("subtotal") or
-        totals.get("subtotal_excluding_gst") or  # Holdson uses this
-        totals.get("product_cost") or  # Holdson alternative
-        totals.get("amount_excl_gst") or
-        None
+    # Extract totals - use _first_valid to avoid Python's `or` treating 0 as falsy
+    subtotal = _first_valid(
+        totals.get("total_amount_excl_gst"),  # Unified/LEGO template field
+        totals.get("subtotal"),
+        totals.get("subtotal_excluding_gst"),  # Holdson uses this
+        totals.get("product_cost"),  # Holdson alternative
+        totals.get("amount_excl_gst"),
     )
     gst_amount = totals.get("gst_amount")
-    total = (
-        totals.get("total") or
-        totals.get("invoice_total") or  # Holdson uses this
-        totals.get("total_amount_payable") or
-        totals.get("amount_incl_gst") or
-        totals.get("outstanding_amount") or  # Holdson fallback
-        None
+    total = _first_valid(
+        totals.get("total_amount_incl_gst"),  # Unified/LEGO template field
+        totals.get("total"),
+        totals.get("invoice_total"),  # Holdson uses this
+        totals.get("total_amount_payable"),
+        totals.get("amount_incl_gst"),
+        totals.get("outstanding_amount"),  # Holdson fallback
     )
 
     # Get GST rate - handle percentage (15) vs decimal (0.15)
-    gst_rate = totals.get("gst_rate") or totals.get("gst_percentage")
-    if gst_rate and gst_rate > 1:
+    gst_rate = _safe_float(_first_valid(totals.get("gst_rate"), totals.get("gst_percentage")))
+    if gst_rate is not None and gst_rate > 1:
         gst_rate = gst_rate / 100  # Convert 15 to 0.15
-    elif not gst_rate:
+    elif gst_rate is None:
         gst_rate = 0.15  # Default NZ GST rate
 
-    # Calculate missing values if possible
-    if subtotal and total and not gst_amount:
+    logger.info(f"API extracted totals - subtotal: {subtotal}, gst: {gst_amount}, total: {total}")
+
+    # Fill in missing values from available data (never overwrite what the API provided)
+    if subtotal is not None and total is not None and gst_amount is None:
         try:
-            gst_amount = float(total) - float(subtotal)
-        except:
+            gst_amount = round(float(total) - float(subtotal), 2)
+            logger.info(f"Calculated GST from total - subtotal: {gst_amount}")
+        except (ValueError, TypeError):
+            pass
+    elif subtotal is not None and gst_amount is not None and total is None:
+        try:
+            total = round(float(subtotal) + float(gst_amount), 2)
+            logger.info(f"Calculated total from subtotal + GST: {total}")
+        except (ValueError, TypeError):
+            pass
+    elif total is not None and gst_amount is not None and subtotal is None:
+        try:
+            subtotal = round(float(total) - float(gst_amount), 2)
+            logger.info(f"Calculated subtotal from total - GST: {subtotal}")
+        except (ValueError, TypeError):
             pass
 
     # Normalize line items - handle all field name variations
     line_items = data.get("line_items", [])
     normalized_items = []
+
+    # Log the first item's keys to help debug field mapping issues
+    if line_items and len(line_items) > 0:
+        first_item = line_items[0]
+        logger.info(f"First line item keys: {first_item.keys() if isinstance(first_item, dict) else 'Not a dict'}")
+        logger.debug(f"First line item content: {first_item}")
+
     for item in line_items:
         # Get product_code value to determine if it's a barcode or item code
         product_code_val = item.get("product_code")
@@ -332,7 +355,9 @@ def _normalize_unified_format(data: dict) -> dict:
 
         # Get article/item code from multiple possible fields
         article = (
+            item.get("article_number") or  # Unified/LEGO template field
             item.get("item_code") or
+            item.get("supplier_item_code") or  # Unified template alternative
             item.get("supplier_code") or  # Croftminster uses this
             item.get("article")
         )
@@ -340,11 +365,30 @@ def _normalize_unified_format(data: dict) -> dict:
             # Use product_code as article only if it's not a barcode (Holdson format)
             article = product_code_val
 
-        # Get SKU/barcode from multiple possible fields
-        sku_code = item.get("sku_code") or item.get("barcode") or item.get("ean")
+        # Get SKU/barcode - only accept actual barcode values (12-14 digit EAN/UPC)
+        sku_code = (
+            item.get("ean_barcode") or
+            item.get("barcode") or
+            item.get("ean") or
+            item.get("ean_code") or
+            item.get("upc") or
+            item.get("upc_code") or
+            item.get("gtin") or
+            item.get("your_art_no") or
+            item.get("your_article_no") or
+            item.get("customer_sku") or
+            item.get("customer_article_no")
+        )
+        # Also check sku_code from API, but only if it looks like a barcode (not an article code)
+        if not sku_code and item.get("sku_code"):
+            api_sku = str(item.get("sku_code"))
+            if api_sku.isdigit() and len(api_sku) >= 12:
+                sku_code = api_sku
         if not sku_code and product_code_val and product_code_is_barcode:
-            # Use product_code as sku_code if it looks like a barcode (K&K format)
             sku_code = product_code_val
+        # Clear sku_code if it matches the article number (not a real barcode)
+        if sku_code and article and str(sku_code) == str(article):
+            sku_code = None
 
         # Get description from multiple possible fields
         description = (
@@ -392,6 +436,7 @@ def _normalize_unified_format(data: dict) -> dict:
         # Get line total from multiple possible fields (prefer excl GST for consistency)
         # IMPORTANT: Check excl_gst fields FIRST before generic line_total
         line_total = (
+            item.get("net_amount") or  # New LEGO template field
             item.get("line_total_excl_gst") or  # Modern Brands - prefer this for consistency
             item.get("extended_price") or  # Croftminster uses this
             item.get("line_subtotal") or  # Holdson uses this
@@ -412,6 +457,11 @@ def _normalize_unified_format(data: dict) -> dict:
             None
         )
 
+        # Skip line items missing both unit price and net amount
+        if _safe_float(unit_price) is None and _safe_float(line_total) is None:
+            logger.info(f"Skipping line item '{description or article}' - no unit price or net amount")
+            continue
+
         normalized_items.append({
             "article": str(article) if article else None,
             "sku_code": str(sku_code) if sku_code else None,
@@ -421,44 +471,47 @@ def _normalize_unified_format(data: dict) -> dict:
             "net_amount_nzd": _safe_float(line_total)
         })
 
-    # Calculate totals from line items as fallback
-    # This handles cases where API returns partial totals (e.g., only page 1 totals for multi-page PDFs)
+    # Calculate subtotal from line items as a fallback reference
     calculated_subtotal = sum(
         item.get("net_amount_nzd") or 0
         for item in normalized_items
         if item.get("net_amount_nzd") is not None
     )
 
-    # Check if API totals seem correct
-    api_subtotal = _safe_float(subtotal) or 0
-    api_gst = _safe_float(gst_amount) or 0
-    api_total = _safe_float(total) or 0
+    api_subtotal = _safe_float(subtotal)
+    api_gst = _safe_float(gst_amount)
+    api_total = _safe_float(total)
 
-    # Check if API totals are internally consistent (total ≈ subtotal + gst)
-    api_totals_consistent = False
-    if api_subtotal > 0 and api_gst > 0 and api_total > 0:
-        expected_total = api_subtotal + api_gst
-        if abs(expected_total - api_total) < 1:  # Allow $1 rounding difference
-            api_totals_consistent = True
-            logger.info(f"API totals are consistent: subtotal={api_subtotal}, gst={api_gst}, total={api_total}")
+    # Only use line-item calculation when API returned NO subtotal at all
+    if api_subtotal is None and calculated_subtotal > 0:
+        logger.info(f"No API subtotal found, using line items sum: {calculated_subtotal}")
+        subtotal = calculated_subtotal
+        api_subtotal = calculated_subtotal
+    elif api_subtotal is not None and calculated_subtotal > 0:
+        # Log discrepancy for debugging but trust API value
+        diff = abs(api_subtotal - calculated_subtotal)
+        if diff > 1:
+            logger.warning(f"API subtotal ({api_subtotal}) differs from line items sum ({calculated_subtotal}) by {diff:.2f}")
 
-    # Only recalculate if API totals seem wrong
-    if not api_totals_consistent:
-        if api_gst == 0 and api_subtotal > 0:
-            # API returned subtotal but no GST - calculate GST
-            logger.info(f"API returned 0 GST. Calculating GST at 15% for subtotal: {api_subtotal}")
-            gst_amount = round(api_subtotal * 0.15, 2)
-            total = round(api_subtotal + gst_amount, 2)
-            gst_rate = 0.15
-            logger.info(f"Calculated GST: {gst_amount}, total: {total}")
-        elif calculated_subtotal > api_subtotal * 1.1:  # More than 10% higher
-            # Calculated subtotal is significantly higher - API may have partial totals
-            logger.info(f"API subtotal ({api_subtotal}) appears incomplete. Calculated from line items: {calculated_subtotal}")
-            subtotal = calculated_subtotal
-            gst_amount = round(calculated_subtotal * 0.15, 2)
-            total = round(calculated_subtotal + gst_amount, 2)
-            gst_rate = 0.15
-            logger.info(f"Recalculated totals - subtotal: {subtotal}, GST: {gst_amount}, total: {total}")
+    # Fill in GST if still missing (only when subtotal is known but GST and total are not)
+    if api_subtotal is not None and api_gst is None and api_total is None:
+        gst_amount = round(api_subtotal * gst_rate, 2)
+        total = round(api_subtotal + gst_amount, 2)
+        logger.info(f"No GST or total from API. Calculated at {gst_rate*100}%: GST={gst_amount}, total={total}")
+    elif api_subtotal is not None and api_total is not None:
+        # Both subtotal and total are available - trust the API values
+        if api_gst is None:
+            gst_amount = round(api_total - api_subtotal, 2)
+            logger.info(f"Calculated GST from API total - subtotal: {gst_amount}")
+        logger.info(f"Using API totals: subtotal={api_subtotal}, gst={_safe_float(gst_amount)}, total={api_total}")
+    elif api_total is not None and api_subtotal is None:
+        # Only total is available - back-calculate subtotal from total
+        if api_gst is not None:
+            subtotal = round(api_total - api_gst, 2)
+        else:
+            subtotal = round(api_total / (1 + gst_rate), 2)
+            gst_amount = round(api_total - subtotal, 2)
+        logger.info(f"Back-calculated from total: subtotal={subtotal}, gst={_safe_float(gst_amount)}")
 
     result = {
         "company_name": company_name,
@@ -487,6 +540,14 @@ def _safe_float(value):
         return float(value)
     except (ValueError, TypeError):
         return None
+
+
+def _first_valid(*values):
+    """Return the first value that is not None. Unlike `or`, this treats 0 as a valid value."""
+    for v in values:
+        if v is not None:
+            return v
+    return None
 
 
 def _normalize_fields_format(data: dict) -> dict:

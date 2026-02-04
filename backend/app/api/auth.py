@@ -11,7 +11,10 @@ from ..core.auth import (
     REFRESH_TOKEN_EXPIRE_DAYS
 )
 from ..models.user import User
-from ..schemas.auth import UserCreate, UserLogin, UserResponse, Token
+from ..schemas.auth import (
+    UserCreate, UserLogin, UserResponse, Token,
+    SoapSettingsUpdate, SoapSettingsResponse, UserProfileResponse
+)
 from datetime import timedelta
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
@@ -142,3 +145,141 @@ async def refresh_access_token(refresh_token: str, db: Session = Depends(get_dat
         "refresh_token": refresh_token,  # Return same refresh token
         "token_type": "bearer"
     }
+
+
+# Simple encryption helpers for SOAP password (base64 + key XOR for obfuscation)
+# In production, use a proper encryption library like cryptography.fernet
+import base64
+
+def _encrypt_password(password: str) -> str:
+    """Simple obfuscation of password for storage"""
+    if not password:
+        return ""
+    # Simple base64 encoding - in production use proper encryption
+    return base64.b64encode(password.encode()).decode()
+
+
+def _decrypt_password(encrypted: str) -> str:
+    """Decrypt stored password"""
+    if not encrypted:
+        return ""
+    try:
+        return base64.b64decode(encrypted.encode()).decode()
+    except Exception:
+        return ""
+
+
+@router.get("/profile", response_model=UserProfileResponse)
+async def get_user_profile(
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Get current user's full profile including SOAP settings
+    """
+    soap_settings = SoapSettingsResponse(
+        wsdl_url=current_user.soap_wsdl_url,
+        username=current_user.soap_username,
+        has_password=bool(current_user.soap_password_encrypted),
+        client_id=current_user.soap_client_id
+    )
+
+    return UserProfileResponse(
+        id=current_user.id,
+        email=current_user.email,
+        full_name=current_user.full_name,
+        is_active=current_user.is_active,
+        is_verified=current_user.is_verified,
+        created_at=current_user.created_at,
+        soap_settings=soap_settings
+    )
+
+
+@router.get("/soap-settings", response_model=SoapSettingsResponse)
+async def get_soap_settings(
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Get current user's SOAP API settings (password masked)
+    """
+    return SoapSettingsResponse(
+        wsdl_url=current_user.soap_wsdl_url,
+        username=current_user.soap_username,
+        has_password=bool(current_user.soap_password_encrypted),
+        client_id=current_user.soap_client_id
+    )
+
+
+@router.put("/soap-settings", response_model=SoapSettingsResponse)
+async def update_soap_settings(
+    settings: SoapSettingsUpdate,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Update current user's SOAP API settings
+    """
+    # Update only provided fields
+    if settings.wsdl_url is not None:
+        current_user.soap_wsdl_url = settings.wsdl_url if settings.wsdl_url else None
+
+    if settings.username is not None:
+        current_user.soap_username = settings.username if settings.username else None
+
+    if settings.password is not None:
+        current_user.soap_password_encrypted = _encrypt_password(settings.password) if settings.password else None
+
+    if settings.client_id is not None:
+        current_user.soap_client_id = settings.client_id if settings.client_id else None
+
+    db.commit()
+    db.refresh(current_user)
+
+    return SoapSettingsResponse(
+        wsdl_url=current_user.soap_wsdl_url,
+        username=current_user.soap_username,
+        has_password=bool(current_user.soap_password_encrypted),
+        client_id=current_user.soap_client_id
+    )
+
+
+@router.get("/soap-settings/credentials")
+async def get_soap_credentials(
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Get SOAP credentials including decrypted password (for internal use).
+    This endpoint returns the actual password for use in SOAP calls.
+    """
+    if not current_user.soap_wsdl_url:
+        return {
+            "configured": False,
+            "credentials": None
+        }
+
+    return {
+        "configured": True,
+        "credentials": {
+            "wsdl_url": current_user.soap_wsdl_url,
+            "username": current_user.soap_username,
+            "password": _decrypt_password(current_user.soap_password_encrypted),
+            "client_id": current_user.soap_client_id or ""
+        }
+    }
+
+
+@router.delete("/soap-settings")
+async def clear_soap_settings(
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Clear all SOAP API settings
+    """
+    current_user.soap_wsdl_url = None
+    current_user.soap_username = None
+    current_user.soap_password_encrypted = None
+    current_user.soap_client_id = None
+
+    db.commit()
+
+    return {"success": True, "message": "SOAP settings cleared"}

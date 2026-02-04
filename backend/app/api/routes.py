@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from typing import List
 from pydantic import BaseModel
-from ..services import pdf_extracts, excel_utils, invoice_service, log_service, inventory_service, inventory_excel_service
+from ..services import pdf_extracts, excel_utils, invoice_service, log_service, inventory_service, inventory_excel_service, soap_service
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -636,6 +636,23 @@ class ExportRequest(BaseModel):
     outlet_name: str = "Toyworld Whangarei"
 
 
+class SoapCredentialsModel(BaseModel):
+    """SOAP API credentials for Retail Express"""
+    wsdl_url: str
+    username: str
+    password: str
+    client_id: str = ""  # Optional client ID for Retail Express
+
+
+class UpdateSystemRequest(BaseModel):
+    """Request model for update system (SOAP API) operation"""
+    invoice_ids: List[int]
+    supplier_code: str
+    outlet_name: str = "Toyworld Whangarei"
+    update_prices: bool = False
+    soap_credentials: SoapCredentialsModel
+
+
 @router.post("/export/generate")
 async def generate_export(
     request: ExportRequest,
@@ -683,3 +700,134 @@ async def generate_export(
             "X-Unmatched-Count": str(result['unmatched_count'])
         }
     )
+
+
+@router.post("/export/update-system")
+async def update_system(
+    request: UpdateSystemRequest,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Send matched invoice/inventory data to Retail Express via SOAP API.
+
+    This endpoint bypasses the Excel download and directly updates the
+    inventory system with product data.
+
+    Args:
+        request: Update system request with invoice IDs, supplier code, and SOAP credentials
+        db: Database session (injected)
+        current_user: Currently authenticated user (injected)
+
+    Returns:
+        Operation result with counts of created/updated products
+    """
+    if not request.invoice_ids:
+        raise HTTPException(status_code=400, detail="No invoice IDs provided")
+
+    if not request.supplier_code:
+        raise HTTPException(status_code=400, detail="Supplier code is required")
+
+    # Validate SOAP credentials are provided
+    if not request.soap_credentials.wsdl_url:
+        raise HTTPException(status_code=400, detail="SOAP WSDL URL is required")
+    if not request.soap_credentials.username:
+        raise HTTPException(status_code=400, detail="SOAP username is required")
+    if not request.soap_credentials.password:
+        raise HTTPException(status_code=400, detail="SOAP password is required")
+
+    # Match invoice items with inventory (reuse existing logic)
+    match_result = export_service.match_invoice_items_with_inventory(
+        db,
+        current_user.id,
+        request.invoice_ids,
+        request.supplier_code
+    )
+
+    if not match_result['success']:
+        raise HTTPException(status_code=400, detail=match_result.get('error', 'Matching failed'))
+
+    matched_items = match_result['matched_items']
+
+    if not matched_items:
+        return {
+            "success": False,
+            "error": "No matching items found between invoices and inventory",
+            "products_sent": 0,
+            "products_created": 0,
+            "products_updated": 0,
+            "unmatched_items": match_result.get('unmatched_items', [])
+        }
+
+    # Create SOAP credentials object
+    credentials = soap_service.SoapCredentials(
+        wsdl_url=request.soap_credentials.wsdl_url,
+        username=request.soap_credentials.username,
+        password=request.soap_credentials.password,
+        client_id=request.soap_credentials.client_id
+    )
+
+    # Send products to Retail Express
+    result = soap_service.send_products_to_retail_express(
+        credentials,
+        matched_items,
+        update_prices=request.update_prices
+    )
+
+    if not result['success']:
+        raise HTTPException(
+            status_code=500,
+            detail=result.get('error', 'Failed to send products to Retail Express')
+        )
+
+    return {
+        "success": True,
+        "products_sent": result.get('products_sent', 0),
+        "products_created": result.get('products_created', 0),
+        "products_updated": result.get('products_updated', 0),
+        "errors": result.get('errors', []),
+        "matched_count": len(matched_items),
+        "unmatched_count": len(match_result.get('unmatched_items', []))
+    }
+
+
+@router.post("/export/test-soap-connection")
+async def test_soap_connection(
+    soap_credentials: SoapCredentialsModel,
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Test SOAP connection and credentials without sending any data.
+
+    Args:
+        soap_credentials: SOAP API credentials to test
+        current_user: Currently authenticated user (injected)
+
+    Returns:
+        Connection test result
+    """
+    if not soap_credentials.wsdl_url:
+        raise HTTPException(status_code=400, detail="SOAP WSDL URL is required")
+    if not soap_credentials.username:
+        raise HTTPException(status_code=400, detail="SOAP username is required")
+    if not soap_credentials.password:
+        raise HTTPException(status_code=400, detail="SOAP password is required")
+
+    credentials = soap_service.SoapCredentials(
+        wsdl_url=soap_credentials.wsdl_url,
+        username=soap_credentials.username,
+        password=soap_credentials.password,
+        client_id=soap_credentials.client_id
+    )
+
+    client = soap_service.RetailExpressClient(credentials)
+    result = client.test_connection()
+
+    if not result['success']:
+        raise HTTPException(status_code=400, detail=result.get('error', 'Connection test failed'))
+
+    return {
+        "success": True,
+        "message": result.get('message', 'Connection successful'),
+        "wsdl_url": soap_credentials.wsdl_url
+    }
