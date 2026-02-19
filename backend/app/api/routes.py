@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from typing import List
 from pydantic import BaseModel
-from ..services import pdf_extracts, excel_utils, invoice_service, log_service, inventory_service, inventory_excel_service, soap_service
+from ..services import pdf_extracts, excel_utils, invoice_service, log_service, inventory_service, inventory_excel_service, soap_service, inventory_api_service
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -14,7 +14,7 @@ try:
 except ImportError:
     export_service = None
 from ..core.database import get_database
-from ..core.auth import get_current_active_user
+from ..core.auth import get_current_active_user, get_current_admin_user
 from ..models.user import User
 from ..version import __version__
 
@@ -383,7 +383,7 @@ async def delete_invoice(
 
 
 @router.get("/logs")
-async def get_logs(source: str = "backend", lines: int = 100):
+async def get_logs(source: str = "backend", lines: int = 100, _: User = Depends(get_current_admin_user)):
     """
     Get logs from Docker container or log files.
 
@@ -404,7 +404,7 @@ async def get_logs(source: str = "backend", lines: int = 100):
 
 
 @router.delete("/logs")
-async def clear_logs(source: str = "backend"):
+async def clear_logs(source: str = "backend", _: User = Depends(get_current_admin_user)):
     """
     Clear logs for a specific source.
 
@@ -497,6 +497,99 @@ async def get_inventory(
             for item in items
         ]
     }
+
+
+@router.get("/inventory/api-preview")
+async def preview_inventory_api(
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Test the external inventory API connection and return a preview of the first items.
+    Shows both the raw API response and the mapped fields so you can verify the data.
+    Requires the user to have saved their API keys in Profile Settings.
+    """
+    from ..core.encryption import decrypt
+
+    if not current_user.inventory_api_subscription_key_encrypted or not current_user.inventory_api_key_encrypted:
+        raise HTTPException(
+            status_code=400,
+            detail="Inventory API keys not configured. Please add them in Profile Settings."
+        )
+
+    sub_key = decrypt(current_user.inventory_api_subscription_key_encrypted)
+    api_key = decrypt(current_user.inventory_api_key_encrypted)
+
+    try:
+        preview = inventory_api_service.fetch_preview(sub_key, api_key)
+        return {
+            "success": True,
+            "total_from_api": preview["total_from_api"],
+            "page_size_returned": preview["page_size_returned"],
+            "raw_sample": preview["raw_sample"],
+            "mapped_sample": preview["mapped_sample"],
+        }
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Failed to connect to inventory API: {str(e)}")
+
+
+@router.post("/inventory/api-sync")
+async def sync_inventory_from_api(
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Fetch all inventory from the external API and upsert into the local database.
+    Uses the same duplicate-detection logic as the Excel upload.
+    Requires the user to have saved their API keys in Profile Settings.
+    """
+    from ..core.encryption import decrypt
+
+    if not current_user.inventory_api_subscription_key_encrypted or not current_user.inventory_api_key_encrypted:
+        raise HTTPException(
+            status_code=400,
+            detail="Inventory API keys not configured. Please add them in Profile Settings."
+        )
+
+    sub_key = decrypt(current_user.inventory_api_subscription_key_encrypted)
+    api_key = decrypt(current_user.inventory_api_key_encrypted)
+
+    try:
+        items, batch_id = inventory_api_service.fetch_all(sub_key, api_key)
+
+        if not items:
+            return {
+                "success": True,
+                "message": "No items returned from API",
+                "total_rows": 0,
+                "new_items": 0,
+                "updated_items": 0,
+                "skipped_rows": 0,
+                "batch_id": batch_id,
+            }
+
+        save_stats = inventory_service.save_inventory_items_to_db(db, items, current_user.id)
+
+        message_parts = []
+        if save_stats["new"] > 0:
+            message_parts.append(f"{save_stats['new']} new items added")
+        if save_stats["updated"] > 0:
+            message_parts.append(f"{save_stats['updated']} items updated")
+        if save_stats["skipped"] > 0:
+            message_parts.append(f"{save_stats['skipped']} items skipped (missing data)")
+
+        message = "Successfully synced from API: " + ", ".join(message_parts) if message_parts else "Sync complete, no changes"
+
+        return {
+            "success": True,
+            "message": message,
+            "total_rows": len(items),
+            "new_items": save_stats["new"],
+            "updated_items": save_stats["updated"],
+            "skipped_rows": save_stats["skipped"],
+            "batch_id": batch_id,
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"API sync failed: {str(e)}")
 
 
 @router.get("/inventory/{inventory_id}")

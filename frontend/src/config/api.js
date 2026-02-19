@@ -10,6 +10,8 @@ export const API_CONFIG = {
   ENDPOINTS: {
     UPLOAD_PDF: `${API_BASE_URL}/upload/pdf`,
     UPLOAD_INVENTORY: `${API_BASE_URL}/upload/inventory`,
+    INVENTORY_API_PREVIEW: `${API_BASE_URL}/inventory/api-preview`,
+    INVENTORY_API_SYNC: `${API_BASE_URL}/inventory/api-sync`,
     INVOICES: `${API_BASE_URL}/invoices`,
     INVENTORY: `${API_BASE_URL}/inventory`,
     LOGS: `${API_BASE_URL}/logs`,
@@ -22,6 +24,11 @@ export const API_CONFIG = {
       PROFILE: `${API_BASE_URL}/auth/profile`,
       SOAP_SETTINGS: `${API_BASE_URL}/auth/soap-settings`,
       SOAP_CREDENTIALS: `${API_BASE_URL}/auth/soap-settings/credentials`,
+      API_KEYS: `${API_BASE_URL}/auth/api-keys`,
+      API_KEYS_TEST: `${API_BASE_URL}/auth/api-keys/test`,
+      ADMIN_USERS: `${API_BASE_URL}/auth/admin/users`,
+      ADMIN_SET_ADMIN: (id) => `${API_BASE_URL}/auth/admin/users/${id}/set-admin`,
+      ADMIN_SET_ACTIVE: (id) => `${API_BASE_URL}/auth/admin/users/${id}/set-active`,
     },
     EXPORT: {
       SUPPLIERS: `${API_BASE_URL}/export/suppliers`,
