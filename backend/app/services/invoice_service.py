@@ -219,11 +219,11 @@ def _normalize_unified_format(data: dict) -> dict:
     logger.debug(f"Unified format input keys: {data.keys()}")
 
     # Get nested structures - handle both 'invoice' and 'invoice_details' keys
-    supplier = data.get("supplier", {})
-    invoice_details = data.get("invoice_details") or data.get("invoice", {})
-    totals = data.get("totals", {})
-    customer = data.get("customer", {})
-    ship_to = data.get("ship_to", {})
+    supplier = data.get("supplier") or {}
+    invoice_details = data.get("invoice_details") or data.get("invoice") or {}
+    totals = data.get("totals") or {}
+    customer = data.get("customer") or {}
+    ship_to = data.get("ship_to") or {}
 
     # Debug logging for invoice details
     logger.info(f"invoice_details keys: {invoice_details.keys() if isinstance(invoice_details, dict) else 'Not a dict'}")
@@ -457,9 +457,26 @@ def _normalize_unified_format(data: dict) -> dict:
             None
         )
 
-        # Skip line items missing both unit price and net amount
-        if _safe_float(unit_price) is None and _safe_float(line_total) is None:
-            logger.info(f"Skipping line item '{description or article}' - no unit price or net amount")
+        # If the article field contains spaces it's a product name, not a code.
+        # Move it to description and clear article so the item is still saved.
+        if article and ' ' in str(article):
+            if not description:
+                description = article
+            article = None
+
+        # Reject rows whose "article" is clearly a row header — colon-separated
+        # labels or very long strings that slipped through the HTML-table parser.
+        if article and (':' in str(article) or len(str(article)) > 50):
+            logger.info(f"Skipping line item — article looks like a row header: '{str(article)[:60]}'")
+            continue
+
+        # Skip only rows that have no article, no description, and no price at all
+        # (e.g. blank separator rows). Keep items with an article number even if
+        # prices are missing so they appear in the UI for manual review.
+        if not article and not description and _safe_float(unit_price) is None and _safe_float(line_total) is None:
+            continue
+        if _safe_float(unit_price) is None and _safe_float(line_total) is None and not article:
+            logger.info(f"Skipping line item '{description}' - no article number or price")
             continue
 
         normalized_items.append({

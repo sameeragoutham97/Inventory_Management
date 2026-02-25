@@ -28,6 +28,9 @@ class Settings:
     # DocStrange API
     DOCSTRANGE_API_KEY: Optional[str] = os.getenv("DOCSTRANGE_API_KEY")
 
+    # Inventory API keys are stored per-user in the database (encrypted).
+    # See models/user.py and core/encryption.py.
+
     # Logging
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
     LOG_DIR: str = os.getenv("LOG_DIR", "/app/logs")

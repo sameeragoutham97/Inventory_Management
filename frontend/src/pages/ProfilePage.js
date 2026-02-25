@@ -23,6 +23,12 @@ const ProfilePage = () => {
   });
   const [hasExistingPassword, setHasExistingPassword] = useState(false);
 
+  // Inventory API key form
+  const [apiKeys, setApiKeys] = useState({ subscription_key: '', api_key: '' });
+  const [apiKeyStatus, setApiKeyStatus] = useState({ has_subscription_key: false, has_api_key: false });
+  const [savingApiKeys, setSavingApiKeys] = useState(false);
+  const [testingApiKeys, setTestingApiKeys] = useState(false);
+
   useEffect(() => {
     fetchProfile();
   }, []);
@@ -48,6 +54,13 @@ const ProfilePage = () => {
         client_id: soap.client_id || '',
       });
       setHasExistingPassword(soap.has_password || false);
+
+      // Set API key status from profile (values never returned)
+      const apiKeyInfo = response.data.api_key_settings || {};
+      setApiKeyStatus({
+        has_subscription_key: apiKeyInfo.has_subscription_key || false,
+        has_api_key: apiKeyInfo.has_api_key || false,
+      });
     } catch (err) {
       setError('Failed to load profile');
       console.error(err);
@@ -146,6 +159,85 @@ const ProfilePage = () => {
       setError(err.response?.data?.detail || 'SOAP connection test failed');
     } finally {
       setTesting(false);
+    }
+  };
+
+  const handleSaveApiKeys = async () => {
+    if (!apiKeys.subscription_key && !apiKeys.api_key) {
+      setError('Enter at least one key to save');
+      return;
+    }
+    setSavingApiKeys(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const token = localStorage.getItem('access_token');
+      const payload = {};
+      if (apiKeys.subscription_key) payload.subscription_key = apiKeys.subscription_key;
+      if (apiKeys.api_key) payload.api_key = apiKeys.api_key;
+
+      const response = await axios.put(API_CONFIG.ENDPOINTS.AUTH.API_KEYS, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setApiKeyStatus(response.data);
+      setApiKeys({ subscription_key: '', api_key: '' });
+      setSuccess('Retail Express RESTful API keys saved and encrypted successfully!');
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Failed to save API keys');
+    } finally {
+      setSavingApiKeys(false);
+    }
+  };
+
+  const handleClearApiKeys = async () => {
+    if (!window.confirm('Are you sure you want to clear your Retail Express RESTful API keys?')) return;
+    setSavingApiKeys(true);
+    setError(null);
+    try {
+      const token = localStorage.getItem('access_token');
+      await axios.delete(API_CONFIG.ENDPOINTS.AUTH.API_KEYS, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setApiKeyStatus({ has_subscription_key: false, has_api_key: false });
+      setApiKeys({ subscription_key: '', api_key: '' });
+      setSuccess('Retail Express RESTful API keys cleared');
+    } catch (err) {
+      setError('Failed to clear API keys');
+    } finally {
+      setSavingApiKeys(false);
+    }
+  };
+
+  const handleTestApiConnection = async () => {
+    // Need keys either from form fields or already stored
+    const hasFormKeys = apiKeys.subscription_key && apiKeys.api_key;
+    const hasStoredKeys = apiKeyStatus.has_subscription_key && apiKeyStatus.has_api_key;
+
+    if (!hasFormKeys && !hasStoredKeys) {
+      setError('Enter both keys, or save them first, before testing the connection.');
+      return;
+    }
+
+    setTestingApiKeys(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const token = localStorage.getItem('access_token');
+      // Send form keys if entered; backend falls back to stored keys if fields are empty
+      const response = await axios.post(
+        API_CONFIG.ENDPOINTS.AUTH.API_KEYS_TEST,
+        {
+          subscription_key: apiKeys.subscription_key || null,
+          api_key: apiKeys.api_key || null,
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setSuccess(response.data.message);
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Connection test failed');
+    } finally {
+      setTestingApiKeys(false);
     }
   };
 
@@ -315,13 +407,113 @@ const ProfilePage = () => {
           </div>
         </div>
 
+        {/* Retail Express RESTful API Card */}
+        <div className="bg-white rounded-lg shadow p-6 mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900">Retail Express RESTful API</h2>
+              <p className="text-sm text-gray-500 mt-1">
+                Keys are encrypted with AES-256 (Fernet) before being stored — the plain values are never saved.
+              </p>
+            </div>
+            {(apiKeyStatus.has_subscription_key && apiKeyStatus.has_api_key) && (
+              <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                Configured
+              </span>
+            )}
+          </div>
+
+          {/* Status badges */}
+          <div className="flex gap-3 mb-4">
+            <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${
+              apiKeyStatus.has_subscription_key ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+            }`}>
+              <span className={`w-2 h-2 rounded-full ${apiKeyStatus.has_subscription_key ? 'bg-green-500' : 'bg-gray-400'}`}></span>
+              Subscription Key {apiKeyStatus.has_subscription_key ? 'saved' : 'not set'}
+            </span>
+            <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${
+              apiKeyStatus.has_api_key ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+            }`}>
+              <span className={`w-2 h-2 rounded-full ${apiKeyStatus.has_api_key ? 'bg-green-500' : 'bg-gray-400'}`}></span>
+              x-api-key {apiKeyStatus.has_api_key ? 'saved' : 'not set'}
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Subscription Key (Ocp-Apim-Subscription-Key)
+                {apiKeyStatus.has_subscription_key && (
+                  <span className="ml-2 text-xs text-green-600">(saved — leave blank to keep current)</span>
+                )}
+              </label>
+              <input
+                type="password"
+                value={apiKeys.subscription_key}
+                onChange={(e) => setApiKeys((prev) => ({ ...prev, subscription_key: e.target.value }))}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder={apiKeyStatus.has_subscription_key ? '••••••••' : 'Enter subscription key'}
+                autoComplete="new-password"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                API Key (x-api-key)
+                {apiKeyStatus.has_api_key && (
+                  <span className="ml-2 text-xs text-green-600">(saved — leave blank to keep current)</span>
+                )}
+              </label>
+              <input
+                type="password"
+                value={apiKeys.api_key}
+                onChange={(e) => setApiKeys((prev) => ({ ...prev, api_key: e.target.value }))}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder={apiKeyStatus.has_api_key ? '••••••••' : 'Enter x-api-key'}
+                autoComplete="new-password"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3 mt-6 pt-4 border-t border-gray-200">
+            <button
+              onClick={handleSaveApiKeys}
+              disabled={savingApiKeys || testingApiKeys}
+              className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {savingApiKeys ? 'Saving...' : 'Save & Encrypt Keys'}
+            </button>
+            <button
+              onClick={handleTestApiConnection}
+              disabled={
+                testingApiKeys ||
+                savingApiKeys ||
+                (!apiKeys.subscription_key && !apiKeyStatus.has_subscription_key) ||
+                (!apiKeys.api_key && !apiKeyStatus.has_api_key)
+              }
+              className="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {testingApiKeys ? 'Testing...' : 'Test Connection'}
+            </button>
+            {(apiKeyStatus.has_subscription_key || apiKeyStatus.has_api_key) && (
+              <button
+                onClick={handleClearApiKeys}
+                disabled={savingApiKeys || testingApiKeys}
+                className="px-6 py-2 bg-red-100 text-red-700 rounded-md hover:bg-red-200 transition-colors disabled:opacity-50"
+              >
+                Clear Keys
+              </button>
+            )}
+          </div>
+        </div>
+
         {/* SOAP API Settings Card */}
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-xl font-semibold text-gray-900">Retail Express API Settings</h2>
+              <h2 className="text-xl font-semibold text-gray-900">Retail Express SOAP API Keys</h2>
               <p className="text-sm text-gray-500 mt-1">
-                Configure your SOAP API credentials for the "Update System" feature
+                Keys are encrypted with AES-256 (Fernet) before being stored — the plain values are never saved.
               </p>
             </div>
             {(soapSettings.wsdl_url || hasExistingPassword) && (

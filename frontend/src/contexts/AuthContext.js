@@ -164,7 +164,8 @@ export const AuthProvider = ({ children }) => {
     login,
     signup,
     logout,
-    isAuthenticated: !!user
+    isAuthenticated: !!user,
+    isAdmin: !!user?.is_admin,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
