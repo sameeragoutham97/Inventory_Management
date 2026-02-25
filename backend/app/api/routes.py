@@ -1,4 +1,4 @@
-import tempfile, os
+import tempfile, os, json, re
 import logging
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
 from fastapi.responses import FileResponse
@@ -924,3 +924,230 @@ async def test_soap_connection(
         "message": result.get('message', 'Connection successful'),
         "wsdl_url": soap_credentials.wsdl_url
     }
+
+
+# ---------------------------------------------------------------------------
+# Admin — DocStrange Inspector endpoints
+# ---------------------------------------------------------------------------
+
+def _unwrap_docstrange_content(raw_result: dict):
+    """Parse and fully unwrap the DocStrange API content to the actual invoice dict.
+
+    DocStrange wraps data as:
+      raw_result["content"] = '{"content": {...invoice...}, "metadata": {...}}'
+    Returns the innermost dict (with supplier, invoice, line_items, totals …)
+    or None if parsing fails.
+    """
+    raw_content = raw_result.get("content", "") if isinstance(raw_result, dict) else ""
+    if isinstance(raw_content, str) and raw_content.strip():
+        try:
+            clean = re.sub(r"<!--.*?-->", "", raw_content, flags=re.DOTALL)
+            clean = re.sub(r"##\s*Page\s*\d+\s*\n*", "", clean, flags=re.IGNORECASE).strip()
+            parsed = json.loads(clean)
+            # Unwrap double-nested {"content": {...}, "metadata": {...}}
+            if "content" in parsed and isinstance(parsed["content"], dict):
+                return parsed["content"]
+            return parsed
+        except Exception:
+            return None
+    elif isinstance(raw_content, dict):
+        if "content" in raw_content and isinstance(raw_content["content"], dict):
+            return raw_content["content"]
+        return raw_content
+    return None
+
+
+@router.get("/admin/invoices")
+async def admin_list_invoices(
+    skip: int = 0,
+    limit: int = 200,
+    db: Session = Depends(get_database),
+    _: User = Depends(get_current_admin_user),
+):
+    """Admin-only: list ALL invoices across every user (for the DocStrange Inspector)."""
+    from ..models.invoice import Invoice as InvoiceModel
+    invoices = (
+        db.query(InvoiceModel)
+        .order_by(InvoiceModel.id.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+    return {
+        "count": len(invoices),
+        "invoices": [
+            {
+                "id": inv.id,
+                "user_id": inv.user_id,
+                "company_name": inv.company_name,
+                "tax_invoice_no": inv.tax_invoice_no,
+                "invoice_date": inv.invoice_date.isoformat() if inv.invoice_date else None,
+                "amount_incl_gst": inv.amount_incl_gst,
+                "original_filename": inv.original_filename,
+                "created_at": inv.created_at.isoformat() if inv.created_at else None,
+                "items_count": len(inv.items),
+            }
+            for inv in invoices
+        ],
+    }
+
+
+@router.get("/admin/invoices/{invoice_id}/raw-data")
+async def admin_get_invoice_raw_data(
+    invoice_id: int,
+    db: Session = Depends(get_database),
+    _: User = Depends(get_current_admin_user),
+):
+    """Admin-only: return the raw DocStrange API response stored for an invoice,
+    plus the fully-unwrapped inner content dict."""
+    from ..models.invoice import Invoice as InvoiceModel
+
+    invoice = db.query(InvoiceModel).filter(InvoiceModel.id == invoice_id).first()
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+
+    raw_result = json.loads(invoice.extracted_data) if invoice.extracted_data else None
+    inner_content = _unwrap_docstrange_content(raw_result) if raw_result else None
+
+    # Build a summary of which key fields were populated
+    field_status = _build_field_status(inner_content, invoice)
+
+    return {
+        "invoice_id": invoice_id,
+        "company_name": invoice.company_name,
+        "filename": invoice.original_filename,
+        "created_at": invoice.created_at.isoformat() if invoice.created_at else None,
+        "raw_api_response": raw_result,
+        "inner_content": inner_content,
+        "field_status": field_status,
+    }
+
+
+@router.post("/admin/debug/extract")
+async def admin_debug_extract_pdf(
+    file: UploadFile,
+    _: User = Depends(get_current_admin_user),
+):
+    """Admin-only: run the full extraction pipeline on an uploaded PDF and return
+    the raw DocStrange response, the unwrapped inner content, and the normalized data
+    our application would produce — without saving anything to the database."""
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
+        content = await file.read()
+        tmp_file.write(content)
+        tmp_file_path = tmp_file.name
+
+    try:
+        # Full pipeline: specified-json + markdown fallback
+        raw_result = pdf_extracts.extract_invoice_data(tmp_file_path)
+        inner_content = _unwrap_docstrange_content(raw_result)
+
+        # What our normalization code would store
+        try:
+            normalized = invoice_service._normalize_invoice_data(raw_result.copy())
+            # Convert any non-serialisable objects to strings
+            normalized = {k: str(v) if not isinstance(v, (str, int, float, bool, list, dict, type(None))) else v
+                          for k, v in normalized.items()}
+        except Exception as exc:
+            normalized = {"error": str(exc)}
+
+        field_status = _build_field_status(inner_content, normalized_dict=normalized)
+
+        return {
+            "filename": file.filename,
+            "raw_api_response": raw_result,
+            "inner_content": inner_content,
+            "normalized_data": normalized,
+            "field_status": field_status,
+        }
+    except Exception as exc:
+        logger.error(f"Admin debug extraction failed: {exc}")
+        raise HTTPException(status_code=500, detail=str(exc))
+    finally:
+        if os.path.exists(tmp_file_path):
+            os.remove(tmp_file_path)
+
+
+def _build_field_status(inner_content: dict, invoice=None, normalized_dict: dict = None) -> list:
+    """Build a list of key-field status rows for the Inspector UI.
+
+    Each row has: field, docstrange_value, our_code_value.
+    'invoice' can be an ORM Invoice object or None.
+    'normalized_dict' is the output of _normalize_invoice_data (for live extractions).
+    """
+    ic = inner_content or {}
+    supplier = ic.get("supplier") or {}
+    inv_section = ic.get("invoice") or {}
+    totals = ic.get("totals") or {}
+    line_items = ic.get("line_items") or []
+
+    def _v(val):
+        """Stringify a value for display."""
+        if val is None:
+            return None
+        if isinstance(val, (list,)):
+            return f"{len(val)} items"
+        return str(val)
+
+    # Build 'our code' column from ORM object or normalized dict
+    def _ours(attr, norm_key=None):
+        if invoice is not None and hasattr(invoice, attr):
+            return _v(getattr(invoice, attr))
+        if normalized_dict and norm_key:
+            return _v(normalized_dict.get(norm_key))
+        if normalized_dict and attr:
+            return _v(normalized_dict.get(attr))
+        return None
+
+    rows = [
+        {
+            "field": "Supplier Name",
+            "docstrange": _v(supplier.get("name")),
+            "our_code": _ours("company_name"),
+        },
+        {
+            "field": "Invoice Number",
+            "docstrange": _v(inv_section.get("invoice_number")),
+            "our_code": _ours("tax_invoice_no"),
+        },
+        {
+            "field": "Invoice Date",
+            "docstrange": _v(inv_section.get("invoice_date")),
+            "our_code": _ours("invoice_date"),
+        },
+        {
+            "field": "Order Reference",
+            "docstrange": _v(inv_section.get("order_number") or inv_section.get("customer_order_reference")),
+            "our_code": _ours("order_reference"),
+        },
+        {
+            "field": "Customer Number",
+            "docstrange": _v(inv_section.get("customer_number")),
+            "our_code": _ours("order_no"),
+        },
+        {
+            "field": "Due Date",
+            "docstrange": _v(inv_section.get("due_date")),
+            "our_code": _ours("due_date"),
+        },
+        {
+            "field": "Line Items",
+            "docstrange": _v(line_items),
+            "our_code": _ours("items", "items"),
+        },
+        {
+            "field": "Subtotal (excl. GST)",
+            "docstrange": _v(totals.get("total_amount_excl_gst")),
+            "our_code": _ours("amount_excl_gst"),
+        },
+        {
+            "field": "GST Amount",
+            "docstrange": _v(totals.get("gst_amount")),
+            "our_code": _ours("gst_amount"),
+        },
+        {
+            "field": "Total (incl. GST)",
+            "docstrange": _v(totals.get("total_amount_incl_gst")),
+            "our_code": _ours("amount_incl_gst"),
+        },
+    ]
+    return rows

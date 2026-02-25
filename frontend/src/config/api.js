@@ -30,6 +30,11 @@ export const API_CONFIG = {
       ADMIN_SET_ADMIN: (id) => `${API_BASE_URL}/auth/admin/users/${id}/set-admin`,
       ADMIN_SET_ACTIVE: (id) => `${API_BASE_URL}/auth/admin/users/${id}/set-active`,
     },
+    ADMIN: {
+      INVOICES: `${API_BASE_URL}/admin/invoices`,
+      INVOICE_RAW_DATA: (id) => `${API_BASE_URL}/admin/invoices/${id}/raw-data`,
+      DEBUG_EXTRACT: `${API_BASE_URL}/admin/debug/extract`,
+    },
     EXPORT: {
       SUPPLIERS: `${API_BASE_URL}/export/suppliers`,
       GENERATE: `${API_BASE_URL}/export/generate`,
