@@ -2,7 +2,9 @@
 Export service to generate purchase order Excel files by matching invoices with inventory.
 """
 
+import math
 import os
+import re
 import zipfile
 from typing import List, Dict, Any
 from sqlalchemy.orm import Session
@@ -17,7 +19,36 @@ from ..models.inventory import Inventory
 logger = logging.getLogger(__name__)
 
 # Template file path
-TEMPLATE_PATH = "/app/templates/template_excel.xlsx"
+TEMPLATE_PATH = "/app/templates/MassUploadPurchaseOrder.xlsx"
+
+
+def _sanitize_sheet_name(name: str) -> str:
+    """Create a valid Excel sheet name (max 31 chars, no special chars)."""
+    name = re.sub(r'[\/\\?\*\[\]:]', '-', str(name))
+    return name[:31].strip()
+
+
+def _unmerge_all(ws) -> None:
+    """Remove all merged cell ranges from a worksheet so every cell is writable."""
+    for merge_range in list(ws.merged_cells.ranges):
+        ws.unmerge_cells(str(merge_range))
+
+
+def _pos_price(buy_price) -> float:
+    """
+    Calculate POS price: buy_price × 2.5, then round UP to the nearest $5
+    that is greater than or equal to the raw markup.
+
+    Examples:
+        $10.00 × 2.5 = $25.00  → $25.00
+        $10.50 × 2.5 = $26.25  → $30.00
+        $9.00  × 2.5 = $22.50  → $25.00
+        $11.00 × 2.5 = $27.50  → $30.00
+    """
+    if not buy_price or buy_price <= 0:
+        return 0.0
+    raw = buy_price * 2.5
+    return float(math.ceil(raw / 5) * 5)
 
 
 def get_unique_supplier_codes(db: Session, user_id: int) -> List[str]:
@@ -217,13 +248,13 @@ def _generate_unmatched_excel(
     outlet_name: str = "Toyworld Whangarei"
 ) -> str:
     """
-    Generate an Excel file for unmatched invoice items using the same template
-    format as the matched Excel file.
+    Generate an Excel file for unmatched invoice items using the new multi-invoice template.
+    Creates one sheet per invoice named by invoice number.
 
     Args:
-        unmatched_items: List of unmatched item dicts from matching
+        unmatched_items: List of unmatched item dicts from matching (each has invoice_id)
         supplier_code: Supplier code
-        invoice_ids: List of invoice IDs (used to look up full invoice item data)
+        invoice_ids: List of invoice IDs
         db: Database session
         user_id: User ID
         outlet_name: Outlet name for the purchase order
@@ -231,95 +262,132 @@ def _generate_unmatched_excel(
     Returns:
         Path to the generated Excel file
     """
-    # Load the same template as matched
     wb = openpyxl.load_workbook(TEMPLATE_PATH)
-
-    # Get sheets
     product_master_sheet = wb['Product Master']
+    # Merged ranges (e.g. D1:J6) span into the data area — unmerge so cells are writable
+    _unmerge_all(product_master_sheet)
 
-    # Rename second sheet to supplier code (or create if doesn't exist)
-    if len(wb.sheetnames) > 1:
-        supplier_sheet = wb[wb.sheetnames[1]]
-        supplier_sheet.title = supplier_code
-    else:
-        supplier_sheet = wb.create_sheet(supplier_code)
+    # The template has example invoice sheets — remember their names to delete after copying
+    original_invoice_sheet_names = wb.sheetnames[1:]
+    invoice_template_sheet = wb[wb.sheetnames[1]]
 
-    # Update outlet and supplier in supplier sheet
-    supplier_sheet['B3'] = outlet_name
-    supplier_sheet['B4'] = supplier_code
-
-    # Build a lookup of invoice items by (article, sku) for price/quantity data
+    # Get invoices
     invoices = db.query(Invoice).filter(
         Invoice.id.in_(invoice_ids),
         Invoice.user_id == user_id
     ).all()
+    invoice_map = {inv.id: inv for inv in invoices}
 
+    # Build lookup of invoice items by (article, sku_code) for quantity/price data.
+    # Normalise None → '' so the key always matches the same normalisation used at lookup time.
     invoice_item_lookup = {}
     for invoice in invoices:
         for item in invoice.items:
-            key = (item.article, item.sku_code)
+            key = (item.article or '', item.sku_code or '')
             invoice_item_lookup[key] = item
 
-    # Write data to Product Master sheet (starting from row 11)
+    # Group unmatched items by invoice_id
+    unmatched_by_invoice: Dict[int, list] = {}
+    for unmatched in unmatched_items:
+        inv_id = unmatched.get('invoice_id')
+        if inv_id not in unmatched_by_invoice:
+            unmatched_by_invoice[inv_id] = []
+        unmatched_by_invoice[inv_id].append(unmatched)
+
+    # Create one sheet per invoice that has unmatched items
+    created_sheets: Dict[int, tuple] = {}
+    for inv_id in invoice_ids:
+        if inv_id not in unmatched_by_invoice:
+            continue
+        invoice = invoice_map.get(inv_id)
+        if not invoice:
+            continue
+        invoice_no = invoice.tax_invoice_no or str(invoice.id)
+        sheet_name = _sanitize_sheet_name(invoice_no)
+        ws = wb.copy_worksheet(invoice_template_sheet)
+        _unmerge_all(ws)  # unmerge copied sheet (e.g. E1:K6) so header/data cells are writable
+        ws.title = sheet_name
+        created_sheets[inv_id] = (ws, invoice_no)
+
+    # Delete the original example invoice sheets from the template
+    for name in original_invoice_sheet_names:
+        if name in wb.sheetnames:
+            del wb[name]
+
+    # Write data to Product Master sheet (row 10 = column headers, data from row 11)
     master_row = 11
     written_skus = set()
 
     for unmatched in unmatched_items:
-        article = unmatched.get('article', '')
-        sku = unmatched.get('sku', '')
+        article = unmatched.get('article', '') or ''
+        sku = unmatched.get('sku', '') or ''       # barcode / EAN from invoice
         description = unmatched.get('description', '')
-        supplier_sku = sku if sku else article
 
-        # Avoid duplicates in Product Master
+        # SupplierSKU = supplier's article code (primary key for the system)
+        # Fall back to barcode only when there is no article code at all
+        supplier_sku = article if article else sku
+        # SupplierSKU2 = barcode / EAN as secondary reference
+        supplier_sku2 = sku if sku else article
+
         if supplier_sku in written_skus:
             continue
 
         inv_item = invoice_item_lookup.get((article, sku))
         unit_price = inv_item.unit_price_nzd if inv_item else None
 
-        product_master_sheet[f'A{master_row}'] = None  # ProductId: empty (new product)
+        buy_price = unit_price if unit_price else 0
+        pos_price = _pos_price(buy_price)
+
+        product_master_sheet[f'A{master_row}'] = sku or article or None  # ProductId: barcode then article from invoice
         product_master_sheet[f'B{master_row}'] = article  # ManufacturerSKU
-        product_master_sheet[f'C{master_row}'] = supplier_sku  # SupplierSKU
+        product_master_sheet[f'C{master_row}'] = supplier_sku  # SupplierSKU (article code)
         product_master_sheet[f'D{master_row}'] = description  # ShortDescription
         # Columns E-J: Size, Colour, Season, Custom1, Custom2, Custom3
         product_master_sheet[f'K{master_row}'] = None  # SupplierBuy
-        product_master_sheet[f'L{master_row}'] = unit_price if unit_price else 0  # BuyPriceEx
+        product_master_sheet[f'L{master_row}'] = buy_price   # BuyPriceEx (from invoice)
         product_master_sheet[f'M{master_row}'] = None  # DirectCosts
         product_master_sheet[f'N{master_row}'] = None  # RRP
-        product_master_sheet[f'O{master_row}'] = 0  # POSPriceMarkupTarget
-        product_master_sheet[f'P{master_row}'] = 0  # POSPrice
+        product_master_sheet[f'O{master_row}'] = pos_price   # POSPriceMarkupTarget (buy × 2.5, ↑ nearest $5)
+        product_master_sheet[f'P{master_row}'] = pos_price   # POSPrice (same)
         # Column Q-S: WebPrice, DiscountPrice, DiscountEnd
         product_master_sheet[f'T{master_row}'] = 'Product'  # ProductType
         # Columns U-AB: WebstoreMenuID, LongDescription, WarrantyDetails, LeadTime, CartonQty, CoreProduct, Manufacturer, Brand
         product_master_sheet[f'AC{master_row}'] = supplier_code  # SupplierCode
         # Columns AD-AN: Length, Depth, Breadth, ShippingCubic, Weight, Freight, RequiresAssembly, Disabled, ExportToWebService, Attribute:Secondary Brand, Channel:Store1
-        product_master_sheet[f'AO{master_row}'] = supplier_sku  # SupplierSKU2
+        product_master_sheet[f'AO{master_row}'] = supplier_sku2  # SupplierSKU2 (barcode/EAN)
 
         written_skus.add(supplier_sku)
         master_row += 1
 
-    # Write data to Supplier sheet (starting from row 11)
-    supplier_row = 11
+    # Write each invoice sheet (B3=outlet, B4=supplier, B5=invoice_no, data from row 11)
+    for inv_id, (ws, invoice_no) in created_sheets.items():
+        ws['B3'] = outlet_name
+        ws['B4'] = supplier_code
+        ws['B5'] = invoice_no
 
-    for unmatched in unmatched_items:
-        article = unmatched.get('article', '')
-        sku = unmatched.get('sku', '')
-        description = unmatched.get('description', '')
-        supplier_sku = sku if sku else article
+        row = 11
+        for unmatched in unmatched_by_invoice.get(inv_id, []):
+            article = unmatched.get('article', '') or ''
+            sku = unmatched.get('sku', '') or ''   # barcode / EAN
+            description = unmatched.get('description', '')
 
-        inv_item = invoice_item_lookup.get((article, sku))
-        quantity = inv_item.quantity if inv_item else 0
-        unit_price = inv_item.unit_price_nzd if inv_item else 0
+            # Same split as Product Master: article → SupplierSKU, barcode → SupplierSKU2
+            supplier_sku = article if article else sku
+            supplier_sku2 = sku if sku else article
 
-        supplier_sheet[f'A{supplier_row}'] = None  # ProductId
-        supplier_sheet[f'B{supplier_row}'] = article  # ManufacturerSKU
-        supplier_sheet[f'C{supplier_row}'] = supplier_sku  # SupplierSKU
-        supplier_sheet[f'D{supplier_row}'] = description  # ShortDescription
-        supplier_sheet[f'E{supplier_row}'] = supplier_sku  # SupplierSKU2
-        supplier_sheet[f'F{supplier_row}'] = quantity  # Qty from invoice
-        supplier_sheet[f'G{supplier_row}'] = unit_price  # SupplierBuy
+            inv_item = invoice_item_lookup.get((article, sku))
+            quantity = inv_item.quantity if inv_item else 0
+            unit_price = inv_item.unit_price_nzd if inv_item else 0
 
-        supplier_row += 1
+            ws[f'A{row}'] = sku or article or None  # ProductId: barcode then article from invoice
+            ws[f'B{row}'] = article       # ManufacturerSKU
+            ws[f'C{row}'] = supplier_sku  # SupplierSKU  (article code)
+            ws[f'D{row}'] = description   # ShortDescription
+            ws[f'E{row}'] = supplier_sku2 # SupplierSKU2 (barcode/EAN)
+            ws[f'F{row}'] = quantity      # Qty from invoice
+            ws[f'G{row}'] = unit_price    # SupplierBuy
+
+            row += 1
 
     # Save to temporary file
     temp_file = tempfile.NamedTemporaryFile(
@@ -342,6 +410,7 @@ def generate_export_excel(
 ) -> Dict[str, Any]:
     """
     Generate Excel file from template with matched invoice and inventory data.
+    Creates one sheet per invoice named by invoice number, plus a shared Product Master.
 
     Args:
         db: Database session
@@ -373,28 +442,53 @@ def generate_export_excel(
         }
 
     try:
+        # Get invoices so we can look up invoice numbers
+        invoices = db.query(Invoice).filter(
+            Invoice.id.in_(invoice_ids),
+            Invoice.user_id == user_id
+        ).all()
+        invoice_map = {inv.id: inv for inv in invoices}
+
+        # Group matched items by invoice_id
+        items_by_invoice: Dict[int, list] = {}
+        for item in matched_items:
+            inv_id = item['invoice_id']
+            if inv_id not in items_by_invoice:
+                items_by_invoice[inv_id] = []
+            items_by_invoice[inv_id].append(item)
+
         # Load template
         wb = openpyxl.load_workbook(TEMPLATE_PATH)
-
-        # Get sheets
         product_master_sheet = wb['Product Master']
+        # Merged ranges (e.g. D1:J6) span into the data area — unmerge so cells are writable
+        _unmerge_all(product_master_sheet)
 
-        # Rename second sheet to supplier code (or create if doesn't exist)
-        if len(wb.sheetnames) > 1:
-            supplier_sheet = wb[wb.sheetnames[1]]
-            supplier_sheet.title = supplier_code
-        else:
-            # If template doesn't have second sheet, create it
-            supplier_sheet = wb.create_sheet(supplier_code)
+        # The template has example invoice sheets — remember their names to delete after copying
+        original_invoice_sheet_names = wb.sheetnames[1:]
+        invoice_template_sheet = wb[wb.sheetnames[1]]
 
-        # Update outlet and supplier in supplier sheet
-        supplier_sheet['B3'] = outlet_name
-        supplier_sheet['B4'] = supplier_code
+        # Create one sheet per invoice that has matched items (preserving selection order)
+        created_sheets: Dict[int, tuple] = {}
+        for inv_id in invoice_ids:
+            if inv_id not in items_by_invoice:
+                continue  # skip invoices with no matched items
+            invoice = invoice_map.get(inv_id)
+            if not invoice:
+                continue
+            invoice_no = invoice.tax_invoice_no or str(inv_id)
+            sheet_name = _sanitize_sheet_name(invoice_no)
+            ws = wb.copy_worksheet(invoice_template_sheet)
+            _unmerge_all(ws)  # unmerge copied sheet (e.g. E1:K6) so header/data cells are writable
+            ws.title = sheet_name
+            created_sheets[inv_id] = (ws, invoice_no)
 
-        # Write data to Product Master sheet (starting from row 11)
+        # Delete the original example invoice sheets from the template
+        for name in original_invoice_sheet_names:
+            if name in wb.sheetnames:
+                del wb[name]
+
+        # Write data to Product Master sheet (row 10 = column headers, data from row 11)
         master_row = 11
-
-        # Track unique items for Product Master (avoid duplicates)
         written_skus = set()
 
         for item in matched_items:
@@ -418,28 +512,31 @@ def generate_export_excel(
                 # Columns U-AB: WebstoreMenuID, LongDescription, WarrantyDetails, LeadTime, CartonQty, CoreProduct, Manufacturer, Brand
                 product_master_sheet[f'AC{master_row}'] = inv.SupplierCode  # SupplierCode
                 # Columns AD-AN: Length, Depth, Breadth, ShippingCubic, Weight, Freight, RequiresAssembly, Disabled, ExportToWebService, Attribute:Secondary Brand, Channel:Store1
-                product_master_sheet[f'AO{master_row}'] = inv.SupplierSKU  # SupplierSKU2 (copy of SupplierSKU)
+                product_master_sheet[f'AO{master_row}'] = inv.SupplierSKU  # SupplierSKU2
 
                 written_skus.add(inv.SupplierSKU)
                 master_row += 1
 
-        # Write data to Supplier sheet (starting from row 11)
-        supplier_row = 11
+        # Write each invoice sheet (B3=outlet, B4=supplier, B5=invoice_no, data from row 11)
+        for inv_id, (ws, invoice_no) in created_sheets.items():
+            ws['B3'] = outlet_name
+            ws['B4'] = supplier_code
+            ws['B5'] = invoice_no
 
-        for item in matched_items:
-            inv = item['inventory_item']
-            quantity = item['quantity']
+            row = 11
+            for item in items_by_invoice.get(inv_id, []):
+                inv = item['inventory_item']
+                quantity = item['quantity']
 
-            # Supplier sheet columns: ProductId, ManufacturerSKU, SupplierSKU, ShortDescription, SupplierSKU2, Qty, SupplierBuy
-            supplier_sheet[f'A{supplier_row}'] = inv.ProductId
-            supplier_sheet[f'B{supplier_row}'] = inv.ManufacturerSKU
-            supplier_sheet[f'C{supplier_row}'] = inv.SupplierSKU
-            supplier_sheet[f'D{supplier_row}'] = inv.ShortDescription
-            supplier_sheet[f'E{supplier_row}'] = inv.SupplierSKU  # SupplierSKU2 (copy of SupplierSKU)
-            supplier_sheet[f'F{supplier_row}'] = quantity  # From invoice
-            supplier_sheet[f'G{supplier_row}'] = inv.BuyPriceEx  # SupplierBuy
+                ws[f'A{row}'] = inv.ProductId
+                ws[f'B{row}'] = inv.ManufacturerSKU
+                ws[f'C{row}'] = inv.SupplierSKU
+                ws[f'D{row}'] = inv.ShortDescription
+                ws[f'E{row}'] = inv.SupplierSKU  # SupplierSKU2
+                ws[f'F{row}'] = quantity  # From invoice
+                ws[f'G{row}'] = inv.BuyPriceEx  # SupplierBuy
 
-            supplier_row += 1
+                row += 1
 
         # Save matched Excel to temporary file
         matched_file = tempfile.NamedTemporaryFile(
