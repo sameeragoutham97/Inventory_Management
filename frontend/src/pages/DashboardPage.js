@@ -9,8 +9,6 @@ import InvoicesPage from './InvoicesPage';
 import InventoryUploadPage from './InventoryUploadPage';
 import InventoryListPage from './InventoryListPage';
 import ExportPage from './ExportPage';
-import LogsPage from './LogsPage';
-import AdminPage from './AdminPage';
 
 const DashboardPage = () => {
   const navigate = useNavigate();
@@ -32,7 +30,7 @@ const DashboardPage = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate('/home');
   };
 
   return (
@@ -316,16 +314,6 @@ const DashboardPage = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <ExportPage embedded={true} />
           </div>
-        )}
-
-        {activeTab === 'logs' && isAdmin && (
-          <div className="bg-white rounded-lg shadow">
-            <LogsPage />
-          </div>
-        )}
-
-        {activeTab === 'admin' && isAdmin && (
-          <AdminPage embedded={true} />
         )}
 
         {activeTab === 'profile' && (

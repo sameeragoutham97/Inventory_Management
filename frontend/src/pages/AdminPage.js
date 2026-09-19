@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
+import { useAuth } from '../contexts/AuthContext';
 
 // ---------------------------------------------------------------------------
 // JSON Viewer — syntax-highlighted, scrollable, with copy button
@@ -626,11 +627,12 @@ const UsersTab = () => {
 // Main AdminPage — tabbed
 // ---------------------------------------------------------------------------
 const AdminPage = ({ embedded = false }) => {
-  const [activeTab, setActiveTab] = useState('users');
+  const { isAdmin } = useAuth();
+  const [activeTab, setActiveTab] = useState('inspector');
 
   const tabs = [
-    { key: 'users', label: 'Users', icon: '👥' },
     { key: 'inspector', label: 'DocStrange Inspector', icon: '🔍' },
+    ...(isAdmin ? [{ key: 'users', label: 'Users', icon: '👥' }] : []),
   ];
 
   return (
