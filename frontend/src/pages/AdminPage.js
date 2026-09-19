@@ -636,25 +636,25 @@ const AdminPage = ({ embedded = false }) => {
   ];
 
   return (
-    <div className={embedded ? '' : 'min-h-screen bg-gray-50 p-8'}>
+    <div className={embedded ? '' : 'min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 p-8'}>
       <div className="max-w-7xl mx-auto">
         {!embedded && (
           <div className="mb-6">
-            <h1 className="text-3xl font-bold text-gray-900">Admin Panel</h1>
-            <p className="text-gray-600 mt-1">Manage users and inspect DocStrange extractions</p>
+            <h1 className="text-3xl font-bold text-gray-900 font-display">Admin Panel</h1>
+            <p className="text-gray-500 mt-1">Manage users and inspect DocStrange extractions</p>
           </div>
         )}
 
         {/* Tab bar */}
-        <div className="flex gap-1 mb-6 bg-gray-200 rounded-xl p-1 w-fit">
+        <div className="flex gap-1 mb-6 bg-white/60 backdrop-blur rounded-2xl shadow-card border border-gray-100 p-1.5 w-fit">
           {tabs.map(tab => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-5 py-2 text-sm font-medium rounded-lg transition-all ${
+              className={`px-5 py-2 text-sm font-medium rounded-xl transition-all ${
                 activeTab === tab.key
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-gradient-to-r from-brand-600 to-brand-700 text-white shadow-card'
+                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
               }`}
             >
               <span className="mr-1.5">{tab.icon}</span>
@@ -666,7 +666,7 @@ const AdminPage = ({ embedded = false }) => {
         {/* Tab content */}
         {activeTab === 'users' && <UsersTab />}
         {activeTab === 'inspector' && (
-          <div className="bg-gray-950 rounded-xl border border-gray-800 p-6">
+          <div className="bg-gray-900 rounded-2xl border border-gray-700 shadow-card p-6">
             <div className="mb-5">
               <h2 className="text-lg font-semibold text-gray-100">DocStrange Inspector</h2>
               <p className="text-sm text-gray-400 mt-1">
