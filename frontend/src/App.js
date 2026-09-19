@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
+import HubPage from './pages/HubPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import DashboardPage from './pages/DashboardPage';
@@ -11,16 +12,6 @@ import LogsPage from './pages/LogsPage';
 import InvoicesPage from './pages/InvoicesPage';
 import ProfilePage from './pages/ProfilePage';
 import AdminPage from './pages/AdminPage';
-import { useAuth } from './contexts/AuthContext';
-import { Navigate } from 'react-router-dom';
-
-const AdminRoute = ({ children }) => {
-  const { isAuthenticated, isAdmin, loading } = useAuth();
-  if (loading) return null;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (!isAdmin) return <Navigate to="/dashboard" replace />;
-  return children;
-};
 
 function App() {
   return (
@@ -28,7 +19,8 @@ function App() {
       <AuthProvider>
         <div className='App'>
           <Routes>
-            <Route path='/' element={<HomePage />} />
+            <Route path='/' element={<HubPage />} />
+            <Route path='/home' element={<HomePage />} />
             <Route path='/login' element={<LoginPage />} />
             <Route path='/signup' element={<SignupPage />} />
             <Route
@@ -74,9 +66,7 @@ function App() {
             <Route
               path='/admin'
               element={
-                <AdminRoute>
-                  <AdminPage />
-                </AdminRoute>
+                <AdminPage />
               }
             />
           </Routes>

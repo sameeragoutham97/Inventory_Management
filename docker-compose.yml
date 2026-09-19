@@ -12,7 +12,7 @@ services:
     ports:
       - "${BACKEND_PORT:-8000}:8000"
       - "${DEBUG_PORT:-5678}:5678"
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-include "*.py" --reload-dir /app/app
+    command: python -m debugpy --listen 0.0.0.0:5678 -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-include "*.py" --reload-dir /app/app
     environment:
       - PYTHONUNBUFFERED=1
       - ENVIRONMENT=${ENVIRONMENT:-development}
@@ -42,6 +42,7 @@ services:
       - app-network
 
   frontend:
+
     build:
       context: ./frontend
       dockerfile: Dockerfile
@@ -75,6 +76,19 @@ services:
       - ./data:/data
     ports:
       - "${DB_BROWSER_PORT:-8080}:3000"
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: dozzle
+    environment:
+      - DOZZLE_HOSTNAME=Inventory Management
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "${DOZZLE_PORT:-8081}:8080"
     restart: unless-stopped
     networks:
       - app-network

@@ -962,9 +962,8 @@ async def admin_list_invoices(
     skip: int = 0,
     limit: int = 200,
     db: Session = Depends(get_database),
-    _: User = Depends(get_current_admin_user),
 ):
-    """Admin-only: list ALL invoices across every user (for the DocStrange Inspector)."""
+    """List ALL invoices across every user (for the DocStrange Inspector)."""
     from ..models.invoice import Invoice as InvoiceModel
     invoices = (
         db.query(InvoiceModel)
@@ -996,9 +995,8 @@ async def admin_list_invoices(
 async def admin_get_invoice_raw_data(
     invoice_id: int,
     db: Session = Depends(get_database),
-    _: User = Depends(get_current_admin_user),
 ):
-    """Admin-only: return the raw DocStrange API response stored for an invoice,
+    """Return the raw DocStrange API response stored for an invoice,
     plus the fully-unwrapped inner content dict."""
     from ..models.invoice import Invoice as InvoiceModel
 
@@ -1026,9 +1024,8 @@ async def admin_get_invoice_raw_data(
 @router.post("/admin/debug/extract")
 async def admin_debug_extract_pdf(
     file: UploadFile,
-    _: User = Depends(get_current_admin_user),
 ):
-    """Admin-only: run the full extraction pipeline on an uploaded PDF and return
+    """Run the full extraction pipeline on an uploaded PDF and return
     the raw DocStrange response, the unwrapped inner content, and the normalized data
     our application would produce — without saving anything to the database."""
     with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
