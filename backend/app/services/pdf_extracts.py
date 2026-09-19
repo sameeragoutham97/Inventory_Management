@@ -9,19 +9,23 @@ import json
 logger = logging.getLogger(__name__)
 
 API_KEY = os.getenv("DOCSTRANGE_API_KEY")
-API_URL = "https://extraction-api.nanonets.com/extract"
+API_URL = "https://extraction-api.nanonets.com/api/v1/extract/sync"
+API_URL_ASYNC = "https://extraction-api.nanonets.com/api/v1/extract/async"
+API_URL_RESULTS = "https://extraction-api.nanonets.com/api/v1/extract/results/{record_id}"
 
 # Polling configuration
 MAX_POLL_ATTEMPTS = 30  # Maximum number of polling attempts
 POLL_INTERVAL = 2  # Seconds between polls
 
-# Possible status endpoint patterns to try
-STATUS_ENDPOINTS = [
-    "https://extraction-api.nanonets.com/extract/result/{record_id}",
-    "https://extraction-api.nanonets.com/result/{record_id}",
-    "https://extraction-api.nanonets.com/extract/{record_id}",
-    "https://extraction-api.nanonets.com/extract/status/{record_id}",
-]
+# Map old output_type values to new output_format values
+OUTPUT_FORMAT_MAP = {
+    'markdown': 'markdown',
+    'flat-json': 'json',
+    'specified-json': 'json',
+    'html': 'html',
+    'csv': 'csv',
+    'json': 'json',
+}
 
 BASE_DIR = Path(__file__).resolve().parents[2]  # backend/
 json_path = BASE_DIR / "templates" / "invoice_template.json"
@@ -31,33 +35,12 @@ with open(json_path, "r") as f:
 
 
 def _poll_for_result(record_id: str) -> dict:
-    """Poll the API until processing is complete, trying multiple endpoint patterns"""
+    """Poll the API until processing is complete using the results endpoint."""
     headers = {'Authorization': f'Bearer {API_KEY}'}
+    endpoint = API_URL_RESULTS.format(record_id=record_id)
 
-    # First, find a working status endpoint
-    working_endpoint = None
-    for endpoint_template in STATUS_ENDPOINTS:
-        endpoint = endpoint_template.format(record_id=record_id)
-        try:
-            response = requests.get(endpoint, headers=headers)
-            if response.status_code == 200:
-                working_endpoint = endpoint_template
-                logger.info(f"Found working status endpoint: {endpoint_template}")
-                break
-            elif response.status_code != 404:
-                logger.warning(f"Endpoint {endpoint} returned status {response.status_code}")
-        except Exception as e:
-            logger.warning(f"Error trying endpoint {endpoint}: {e}")
-            continue
-
-    if not working_endpoint:
-        logger.error("Could not find a working status endpoint. API may not support async polling.")
-        raise ValueError("Could not find status endpoint. The API may require synchronous processing.")
-
-    # Now poll the working endpoint
     for attempt in range(MAX_POLL_ATTEMPTS):
         try:
-            endpoint = working_endpoint.format(record_id=record_id)
             response = requests.get(endpoint, headers=headers)
             response.raise_for_status()
             result = response.json()
@@ -83,12 +66,57 @@ def _poll_for_result(record_id: str) -> dict:
     raise ValueError(f"Timeout waiting for processing to complete after {MAX_POLL_ATTEMPTS * POLL_INTERVAL} seconds")
 
 
+def _normalize_api_response(result: dict) -> dict:
+    """Normalize the new DocStrange API response into the format the rest of the code expects.
+
+    The new /api/v1/extract/sync endpoint returns content nested under:
+        result["result"]["json"]["content"]  (a dict with supplier/invoice/line_items/totals)
+
+    The rest of the codebase expects the invoice data at:
+        result["content"]  (a JSON string or dict)
+
+    This function extracts the nested content and re-wraps it as result["content"].
+    """
+    if not isinstance(result, dict):
+        return result
+
+    # If content is already present at top level, nothing to do
+    if result.get('content'):
+        return result
+
+    # New format: result["result"]["json"]["content"]
+    inner = result.get('result')
+    if isinstance(inner, dict):
+        json_result = inner.get('json')
+        if isinstance(json_result, dict) and json_result.get('content'):
+            content = json_result['content']
+            # Re-wrap as a JSON string (matching old format) so downstream parsing works
+            result = dict(result)
+            result['content'] = json.dumps(content)
+            logger.info(f"Extracted content from new nested format (result.result.json.content)")
+            return result
+
+    # New format: result["result"]["markdown"] / ["html"] / ["csv"]
+    if isinstance(inner, dict):
+        for fmt in ('markdown', 'html', 'csv'):
+            if inner.get(fmt):
+                result = dict(result)
+                result['content'] = inner[fmt]
+                logger.info(f"Extracted content from new nested format (result.result.{fmt})")
+                return result
+
+    return result
+
+
 def _call_api(file_path: str, output_type: str = 'flat-json', schema: dict = None):
-    """Call DocStrange API via HTTP"""
+    """Call DocStrange API via HTTP (new /api/v1/extract/sync endpoint)."""
     if not API_KEY:
         raise ValueError("DOCSTRANGE_API_KEY environment variable is required")
 
     headers = {'Authorization': f'Bearer {API_KEY}'}
+
+    # Map old output_type to new output_format
+    output_format = OUTPUT_FORMAT_MAP.get(output_type, output_type)
 
     try:
         with open(file_path, 'rb') as f:
@@ -97,13 +125,13 @@ def _call_api(file_path: str, output_type: str = 'flat-json', schema: dict = Non
 
             # Use tuple format for file to include filename and content type
             files = {'file': (filename, f, 'application/pdf')}
-            data = {'output_type': output_type}
+            data = {'output_format': output_format}
 
-            # Add schema if specified-json output type
+            # Add schema via json_options if specified-json output type
             if output_type == 'specified-json' and schema:
-                data['json_schema'] = json.dumps(schema)
+                data['json_options'] = json.dumps({'schema': schema})
 
-            logger.info(f"Calling DocStrange API: output_type={output_type}, file={filename}")
+            logger.info(f"Calling DocStrange API: output_format={output_format}, file={filename}")
             logger.debug(f"API URL: {API_URL}")
             logger.debug(f"Request data keys: {data.keys()}")
 
@@ -120,8 +148,16 @@ def _call_api(file_path: str, output_type: str = 'flat-json', schema: dict = Non
             logger.info(f"DocStrange API Status: {response.status_code}")
             logger.info(f"DocStrange API Response: {response.text[:1000]}")
 
+            # If sync endpoint returns 400 "exceeding the maximum limit", fall back to async
+            if response.status_code == 400 and 'exceeding the maximum limit' in response.text:
+                logger.info("Sync endpoint page limit exceeded — falling back to async endpoint")
+                return _call_api_async(file_path, output_format=output_format, schema=schema)
+
             response.raise_for_status()
             result = response.json()
+
+            # Normalize the new nested response format into the expected shape
+            result = _normalize_api_response(result)
 
             # Log full result details
             processing_status = result.get('processing_status', 'unknown')
@@ -141,6 +177,7 @@ def _call_api(file_path: str, output_type: str = 'flat-json', schema: dict = Non
                 logger.info(f"Async processing detected, polling for record_id: {record_id}")
                 try:
                     result = _poll_for_result(str(record_id))
+                    result = _normalize_api_response(result)
                     if result.get('content'):
                         return result
                 except Exception as poll_error:
@@ -163,6 +200,7 @@ def _call_api(file_path: str, output_type: str = 'flat-json', schema: dict = Non
                     )
                     if response2.status_code == 200:
                         result2 = response2.json()
+                        result2 = _normalize_api_response(result2)
                         logger.info(f"Retry result: status={result2.get('processing_status')}, has_content={bool(result2.get('content'))}")
                         if result2.get('content'):
                             return result2
@@ -182,12 +220,52 @@ def _call_api(file_path: str, output_type: str = 'flat-json', schema: dict = Non
         raise ValueError(f"DocStrange API error ({e.response.status_code}): {e.response.text[:200]}")
 
 
+def _call_api_async(file_path: str, output_format: str = 'json', schema: dict = None):
+    """Call the DocStrange async endpoint and poll for the result."""
+    if not API_KEY:
+        raise ValueError("DOCSTRANGE_API_KEY environment variable is required")
+
+    headers = {'Authorization': f'Bearer {API_KEY}'}
+
+    with open(file_path, 'rb') as f:
+        filename = os.path.basename(file_path)
+        files = {'file': (filename, f, 'application/pdf')}
+        data = {'output_format': output_format}
+
+        if schema:
+            data['json_options'] = json.dumps({'schema': schema})
+
+        logger.info(f"Calling DocStrange async API: output_format={output_format}, file={filename}")
+
+        response = requests.post(
+            API_URL_ASYNC,
+            headers=headers,
+            files=files,
+            data=data,
+            timeout=180
+        )
+
+        logger.info(f"DocStrange async API Status: {response.status_code}")
+        logger.info(f"DocStrange async API Response: {response.text[:1000]}")
+
+        response.raise_for_status()
+        result = response.json()
+
+        record_id = result.get('record_id')
+        if not record_id:
+            raise ValueError(f"Async endpoint returned no record_id. Response: {json.dumps(result, indent=2)}")
+
+        logger.info(f"Async extraction submitted, record_id: {record_id}")
+        result = _poll_for_result(str(record_id))
+        return _normalize_api_response(result)
+
+
 def extract_pdf_to_markdown(file_path: str) -> str:
     result = _call_api(file_path, output_type='markdown')
     return result
 
 def extract_pdf_to_json(file_path: str) -> str:
-    result = _call_api(file_path, output_type='flat-json')
+    result = _call_api(file_path, output_type='json')
     return result
 
 def extract_pdf_to_html(file_path: str) -> str:
@@ -879,7 +957,7 @@ def extract_invoice_data_debug(file_path: str, output_type: str = 'markdown'):
 
     Args:
         file_path: Path to the PDF file
-        output_type: One of 'markdown', 'flat-json', 'html', 'csv', 'specified-json'
+        output_type: One of 'markdown', 'json', 'html', 'csv', 'specified-json'
 
     Returns:
         Raw API result

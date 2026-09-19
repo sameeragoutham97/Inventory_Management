@@ -66,16 +66,16 @@ async def debug_invoices(
 @router.post("/debug/extract")
 async def debug_extract_pdf(
     file: UploadFile,
-    output_type: str = "markdown",
+    output_format: str = "markdown",
     db: Session = Depends(get_database),
     current_user: User = Depends(get_current_active_user)
 ):
     """
-    Debug endpoint to test PDF extraction with different output types.
+    Debug endpoint to test PDF extraction with different output formats.
 
     Args:
         file: PDF file to upload
-        output_type: One of 'markdown', 'flat-json', 'html', 'csv', 'specified-json'
+        output_format: One of 'markdown', 'json', 'html', 'csv', 'specified-json'
 
     Returns:
         Raw API extraction result
@@ -87,15 +87,15 @@ async def debug_extract_pdf(
         tmp_file_path = tmp_file.name
 
     try:
-        logger.info(f"Debug extraction for {file.filename} with output_type={output_type}")
+        logger.info(f"Debug extraction for {file.filename} with output_format={output_format}")
 
         # Use debug extraction function
-        result = pdf_extracts.extract_invoice_data_debug(tmp_file_path, output_type=output_type)
+        result = pdf_extracts.extract_invoice_data_debug(tmp_file_path, output_type=output_format)
 
         return {
             "status": "success",
             "filename": file.filename,
-            "output_type": output_type,
+            "output_format": output_format,
             "result": result
         }
     except Exception as e:
