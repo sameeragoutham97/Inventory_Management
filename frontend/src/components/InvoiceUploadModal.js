@@ -15,13 +15,14 @@ const InvoiceUploadModal = ({ onClose, onUploaded }) => {
     handleFileSelect,
     handleDrop,
     clearFiles,
-    removeFile,
     processFiles
   } = useFileUpload();
 
   const handleProcess = async () => {
     await processFiles();
+    // Close the popup once processing is completed
     if (onUploaded) onUploaded();
+    if (onClose) onClose();
   };
 
   return (
@@ -44,14 +45,34 @@ const InvoiceUploadModal = ({ onClose, onUploaded }) => {
           </button>
         </div>
 
-        <UploadArea
-          dragOver={dragOver}
-          setDragOver={setDragOver}
-          onDrop={handleDrop}
-          onFileSelect={handleFileSelect}
-        />
+        {/* Upload area + Selected Files - horizontal layout */}
+        <div className="flex flex-col md:flex-row gap-4">
+          <div className="flex-1">
+            <UploadArea
+              dragOver={dragOver}
+              setDragOver={setDragOver}
+              onDrop={handleDrop}
+              onFileSelect={handleFileSelect}
+            />
+          </div>
 
-        {/* Supported Suppliers */}
+          {/* Selected Files - shown once files are selected */}
+          <div className="flex-1">
+            {files.length > 0 && (
+              <div className="bg-white rounded-2xl shadow-card border border-gray-100 p-6 h-full">
+                <FileList files={files} onClear={clearFiles} />
+                <div className="mt-6">
+                  <ProcessButton
+                    files={files}
+                    onProcess={handleProcess}
+                    processing={processing}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
         <div className="mt-4 bg-brand-50 border border-brand-200 rounded-2xl p-4">
           <h3 className="text-sm font-semibold text-brand-900 mb-2">Supported Supplier Invoices</h3>
           <div className="flex flex-wrap gap-2">
@@ -80,21 +101,6 @@ const InvoiceUploadModal = ({ onClose, onUploaded }) => {
             Only PDF invoices from these suppliers are currently supported.
           </p>
         </div>
-
-        {/* Selected Files */}
-        {files.length > 0 && (
-          <div className="mt-4 bg-white rounded-2xl shadow-card border border-gray-100 p-6">
-            <h2 className="text-xl font-semibold mb-4">Selected Files</h2>
-            <FileList files={files} onRemove={removeFile} />
-            <div className="mt-6">
-              <ProcessButton
-                files={files}
-                onProcess={handleProcess}
-                processing={processing}
-              />
-            </div>
-          </div>
-        )}
 
         {/* Processing status */}
         {processing && (
