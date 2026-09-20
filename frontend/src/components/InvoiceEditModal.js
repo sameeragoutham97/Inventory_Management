@@ -151,58 +151,70 @@ const InvoiceEditModal = ({ invoice, onClose, onSaved }) => {
 
         {/* Header fields */}
         <div className="mb-5">
-          <h3 className="text-sm font-semibold text-gray-700 mb-3">Invoice Details</h3>
+          <h3 className="text-sm font-semibold text-gray-700 mb-1">Invoice Details</h3>
+          <p className="text-xs text-gray-400 mb-3">Edit the header information extracted from the invoice.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Company Name</label>
               <input className={inputClass} value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
+              <p className="text-[11px] text-gray-400 mt-1">Supplier / seller company name</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Tax Invoice No</label>
               <input className={inputClass} value={taxInvoiceNo} onChange={(e) => setTaxInvoiceNo(e.target.value)} />
+              <p className="text-[11px] text-gray-400 mt-1">Invoice number as printed on the document</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Order Reference</label>
               <input className={inputClass} value={orderReference} onChange={(e) => setOrderReference(e.target.value)} />
+              <p className="text-[11px] text-gray-400 mt-1">Your reference / PO number on the invoice</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Order No</label>
               <input className={inputClass} value={orderNo} onChange={(e) => setOrderNo(e.target.value)} />
+              <p className="text-[11px] text-gray-400 mt-1">Supplier's order number</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Order Date</label>
               <input type="date" className={inputClass} value={orderDate} onChange={(e) => setOrderDate(e.target.value)} />
+              <p className="text-[11px] text-gray-400 mt-1">Date the order was placed</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Invoice Date</label>
               <input type="date" className={inputClass} value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} />
+              <p className="text-[11px] text-gray-400 mt-1">Date the invoice was issued</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Due Date</label>
               <input type="date" className={inputClass} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+              <p className="text-[11px] text-gray-400 mt-1">Payment due date</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Amount (excl. GST)</label>
               <input type="number" step="0.01" className={inputClass} value={amountExclGst} onChange={(e) => setAmountExclGst(e.target.value)} />
+              <p className="text-[11px] text-gray-400 mt-1">Subtotal before GST</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">GST Rate</label>
               <input type="number" step="0.01" className={inputClass} value={gstRate} onChange={(e) => setGstRate(e.target.value)} />
+              <p className="text-[11px] text-gray-400 mt-1">GST percentage (e.g. 0.15)</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">GST Amount</label>
               <input type="number" step="0.01" className={inputClass} value={gstAmount} onChange={(e) => setGstAmount(e.target.value)} />
+              <p className="text-[11px] text-gray-400 mt-1">Total GST charged</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Total (incl. GST)</label>
               <input type="number" step="0.01" className={inputClass} value={amountInclGst} onChange={(e) => setAmountInclGst(e.target.value)} />
+              <p className="text-[11px] text-gray-400 mt-1">Grand total including GST</p>
             </div>
           </div>
         </div>
 
         {/* Line items */}
         <div className="mb-5">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-1">
             <h3 className="text-sm font-semibold text-gray-700">Line Items ({items.length})</h3>
             <button
               onClick={addItem}
@@ -211,6 +223,7 @@ const InvoiceEditModal = ({ invoice, onClose, onSaved }) => {
               + Add Item
             </button>
           </div>
+          <p className="text-xs text-gray-400 mb-3">Edit the individual products or services listed on the invoice.</p>
           {items.length === 0 ? (
             <p className="text-sm text-gray-400">No line items.</p>
           ) : (
