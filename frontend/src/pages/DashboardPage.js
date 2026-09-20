@@ -6,7 +6,6 @@ import FileList from '../components/FileList';
 import ProcessButton from '../components/ProcessButton';
 import { useFileUpload } from '../hooks/useFileUpload';
 import InvoicesPage from './InvoicesPage';
-import InventoryUploadPage from './InventoryUploadPage';
 import InventoryListPage from './InventoryListPage';
 import ExportPage from './ExportPage';
 
@@ -148,10 +147,9 @@ const DashboardPage = () => {
           {/* Vertical tab sidebar - collapsible */}
           <aside className={`${sidebarCollapsed ? 'w-14' : 'w-56'} shrink-0 bg-white/60 backdrop-blur rounded-2xl shadow-card border border-gray-100 flex flex-col gap-1.5 transition-all duration-300`}>
             {[
+              { key: 'my-inventory', label: 'Inventory', icon: '🗃️' },
+              { key: 'invoices', label: 'Invoices', icon: '🧾' },
               { key: 'upload', label: 'Upload Invoice', icon: '📤' },
-              { key: 'invoices', label: 'My Invoices', icon: '🧾' },
-              { key: 'upload-inventory', label: 'Upload Inventory', icon: '📦' },
-              { key: 'my-inventory', label: 'My Inventory', icon: '🗃️' },
               { key: 'export', label: 'Export', icon: '📤' },
               ...(isAdmin ? [{ key: 'logs', label: 'Logs', icon: '📜' }] : []),
               ...(isAdmin ? [{ key: 'admin', label: 'Admin', icon: '🛡️' }] : []),
@@ -338,12 +336,6 @@ const DashboardPage = () => {
         {activeTab === 'invoices' && (
           <div className="bg-white rounded-2xl shadow-card border border-gray-100">
             <InvoicesPage embedded={true} />
-          </div>
-        )}
-
-        {activeTab === 'upload-inventory' && (
-          <div className="bg-white rounded-2xl shadow-card border border-gray-100 p-6">
-            <InventoryUploadPage embedded={true} />
           </div>
         )}
 

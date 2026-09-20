@@ -458,3 +458,4 @@ const InventoryUploadPage = ({ embedded = false }) => {
 };
 
 export default InventoryUploadPage;
+export { ExcelUploadTab };

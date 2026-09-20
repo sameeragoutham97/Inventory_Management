@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
+import { ExcelUploadTab } from './InventoryUploadPage';
 
 const InventoryListPage = ({ embedded = false }) => {
   const [inventory, setInventory] = useState([]);
@@ -9,6 +10,7 @@ const InventoryListPage = ({ embedded = false }) => {
   const [totalCount, setTotalCount] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [showUploadModal, setShowUploadModal] = useState(false);
   const itemsPerPage = 100;
 
   useEffect(() => {
@@ -74,20 +76,32 @@ const InventoryListPage = ({ embedded = false }) => {
               <p className="text-blue-100 text-sm font-medium">Total Inventory Items</p>
               <p className="text-4xl font-bold mt-1">{totalCount.toLocaleString()}</p>
             </div>
-            <div className="bg-white bg-opacity-20 rounded-full p-4">
-              <svg
-                className="w-12 h-12"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowUploadModal(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-white text-blue-700 text-sm font-semibold rounded-lg hover:bg-blue-50 transition-colors shadow-card"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-                />
-              </svg>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M12 4a2 2 0 012-2h2a2 2 0 012 2v6a2 2 0 00-2 2H4a2 2 0 00-2-2v-6a2 2 0 012-2m0 0V9a2 2 0 012-2h2a2 2 0 012 2v6a2 2 0 00-2 2H4a2 2 0 00-2-2v-6a2 2 0 012-2" />
+                </svg>
+                Upload Inventory
+              </button>
+              <div className="bg-white bg-opacity-20 rounded-full p-4">
+                <svg
+                  className="w-12 h-12"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                  />
+                </svg>
+              </div>
             </div>
           </div>
         </div>
@@ -311,6 +325,31 @@ const InventoryListPage = ({ embedded = false }) => {
           </div>
         )}
       </div>
+
+      {/* Upload Inventory Modal */}
+      {showUploadModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setShowUploadModal(false)}>
+          <div
+            className="bg-white rounded-2xl shadow-card-hover border border-gray-100 w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 animate-slide-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900 font-display">Upload Inventory</h2>
+                <p className="text-sm text-gray-500">Import an Excel file to add or update inventory items</p>
+              </div>
+              <button
+                onClick={() => setShowUploadModal(false)}
+                className="w-9 h-9 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 text-xl transition-colors"
+                title="Close"
+              >
+                ×
+              </button>
+            </div>
+            <ExcelUploadTab />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
