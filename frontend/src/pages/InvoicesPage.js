@@ -71,13 +71,15 @@ const InvoicesPage = () => {
   };
 
   const handleEdit = async (invoice) => {
-    // Load full details (including items) before opening the edit modal
+    // Open the modal instantly with the row data already in memory,
+    // then fetch full details (including line items) in the background.
+    setEditInvoice(invoice);
     try {
       const response = await fetchInvoiceById(invoice.id);
       setEditInvoice(response.invoice);
     } catch (err) {
-      alert('Failed to load invoice details');
-      console.error(err);
+      // Keep the row data; items just won't be pre-filled.
+      console.error('Failed to load full invoice details', err);
     }
   };
 

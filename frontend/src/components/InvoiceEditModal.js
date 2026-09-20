@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { updateInvoice } from '../services/fileProcessor';
 
 const inputClass =
@@ -32,6 +32,31 @@ const InvoiceEditModal = ({ invoice, onClose, onSaved }) => {
       net_amount_nzd: item.net_amount_nzd || '',
     }))
   );
+
+  // Sync state when the invoice prop changes (e.g. full details load in after mount)
+  useEffect(() => {
+    setCompanyName(invoice.company_name || '');
+    setOrderReference(invoice.order_reference || '');
+    setOrderNo(invoice.order_no || '');
+    setOrderDate(invoice.order_date || '');
+    setInvoiceDate(invoice.invoice_date || '');
+    setTaxInvoiceNo(invoice.tax_invoice_no || '');
+    setAmountExclGst(invoice.amount_excl_gst || '');
+    setGstRate(invoice.gst_rate || '');
+    setGstAmount(invoice.gst_amount || '');
+    setAmountInclGst(invoice.amount_incl_gst || '');
+    setDueDate(invoice.due_date || '');
+    setItems(
+      (invoice.items || []).map((item) => ({
+        article: item.article || '',
+        sku_code: item.sku_code || '',
+        description: item.description || '',
+        quantity: item.quantity || '',
+        unit_price_nzd: item.unit_price_nzd || '',
+        net_amount_nzd: item.net_amount_nzd || '',
+      }))
+    );
+  }, [invoice]);
 
   const updateItem = (index, field, value) => {
     const next = [...items];
@@ -99,7 +124,7 @@ const InvoiceEditModal = ({ invoice, onClose, onSaved }) => {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-card-hover border border-gray-100 w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 animate-slide-up"
+        className="bg-white rounded-2xl shadow-card-hover border border-gray-100 w-full max-w-5xl max-h-[90vh] overflow-y-auto p-6 animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
@@ -127,7 +152,7 @@ const InvoiceEditModal = ({ invoice, onClose, onSaved }) => {
         {/* Header fields */}
         <div className="mb-5">
           <h3 className="text-sm font-semibold text-gray-700 mb-3">Invoice Details</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">Company Name</label>
               <input className={inputClass} value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
@@ -190,6 +215,15 @@ const InvoiceEditModal = ({ invoice, onClose, onSaved }) => {
             <p className="text-sm text-gray-400">No line items.</p>
           ) : (
             <div className="space-y-3">
+              {/* Column headings */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 px-3 pb-1 text-xs font-semibold text-gray-500">
+                <span>Article</span>
+                <span>SKU Code</span>
+                <span>Description</span>
+                <span>Qty</span>
+                <span>Unit Price</span>
+                <span>Net Amount</span>
+              </div>
               {items.map((item, index) => (
                 <div key={index} className="rounded-lg border border-gray-200 p-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
