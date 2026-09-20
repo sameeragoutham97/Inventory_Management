@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchInvoices, fetchInvoiceById, deleteInvoice } from '../services/fileProcessor';
+import InvoiceUploadModal from '../components/InvoiceUploadModal';
 
 const InvoicesPage = () => {
   const [invoices, setInvoices] = useState([]);
@@ -7,6 +8,7 @@ const InvoicesPage = () => {
   const [error, setError] = useState(null);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [showDetails, setShowDetails] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
 
   useEffect(() => {
     loadInvoices();
@@ -101,9 +103,21 @@ const InvoicesPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">Invoices Database</h1>
-          <p className="text-gray-600">View and manage all processed invoices</p>
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-4xl font-bold text-gray-800 mb-2">Invoices Database</h1>
+            <p className="text-gray-600">View and manage all processed invoices</p>
+          </div>
+          <button
+            onClick={() => setShowUploadModal(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-brand-600 to-brand-700 text-white text-sm font-semibold rounded-lg hover:shadow-glow transition-all"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                d="M12 4a2 2 0 012-2h2a2 2 0 012 2v6a2 2 0 00-2 2H4a2 2 0 00-2-2v-6a2 2 0 012-2m0 0V9a2 2 0 012-2h2a2 2 0 012 2v6a2 2 0 00-2 2H4a2 2 0 00-2-2v-6a2 2 0 012-2" />
+            </svg>
+            Upload Invoice
+          </button>
         </div>
 
         {invoices.length === 0 ? (
@@ -358,6 +372,14 @@ const InvoicesPage = () => {
           </div>
         )}
       </div>
+
+      {/* Upload Invoice Modal */}
+      {showUploadModal && (
+        <InvoiceUploadModal
+          onClose={() => setShowUploadModal(false)}
+          onUploaded={loadInvoices}
+        />
+      )}
     </div>
   );
 };
