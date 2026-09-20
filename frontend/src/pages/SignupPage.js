@@ -238,12 +238,12 @@ const SignupPage = () => {
 
         <div className="text-center">
           <p className="text-sm text-gray-500">
-            Already have an account?{' '}
+            Already a customer?{' '}
             <Link to="/login" className="font-medium text-brand-600 hover:text-brand-500">
               Sign in
             </Link>
           </p>
-          <Link to="/" className="text-sm text-gray-400 hover:text-gray-600 mt-2 block">
+          <Link to="/home" className="text-sm text-gray-400 hover:text-gray-600 mt-2 block">
             ← Back to home
           </Link>
         </div>

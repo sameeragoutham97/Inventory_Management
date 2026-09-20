@@ -200,12 +200,12 @@ const LoginPage = () => {
 
         <div className="text-center">
           <p className="text-sm text-gray-500">
-            Don't have an account?{' '}
+            New customer?{' '}
             <Link to="/signup" className="font-medium text-brand-600 hover:text-brand-500">
               Sign up
             </Link>
           </p>
-          <Link to="/" className="text-sm text-gray-400 hover:text-gray-600 mt-2 block">
+          <Link to="/home" className="text-sm text-gray-400 hover:text-gray-600 mt-2 block">
             ← Back to home
           </Link>
         </div>
