@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { fetchInvoices, fetchInvoiceById, deleteInvoice } from '../services/fileProcessor';
 import InvoiceUploadModal from '../components/InvoiceUploadModal';
+import InvoiceEditModal from '../components/InvoiceEditModal';
 
 const InvoicesPage = () => {
   const [invoices, setInvoices] = useState([]);
@@ -12,6 +13,7 @@ const InvoicesPage = () => {
   const [sortField, setSortField] = useState('invoice_date');
   const [sortDir, setSortDir] = useState('desc');
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [editInvoice, setEditInvoice] = useState(null);
 
   useEffect(() => {
     loadInvoices();
@@ -65,6 +67,25 @@ const InvoicesPage = () => {
     } catch (err) {
       alert('Failed to delete invoice');
       console.error(err);
+    }
+  };
+
+  const handleEdit = async (invoice) => {
+    // Load full details (including items) before opening the edit modal
+    try {
+      const response = await fetchInvoiceById(invoice.id);
+      setEditInvoice(response.invoice);
+    } catch (err) {
+      alert('Failed to load invoice details');
+      console.error(err);
+    }
+  };
+
+  const handleEditSaved = () => {
+    loadInvoices();
+    // Refresh expanded data if this invoice is currently expanded
+    if (expandedId === editInvoice?.id) {
+      handleToggleExpand(editInvoice.id);
     }
   };
 
@@ -286,19 +307,34 @@ const InvoicesPage = () => {
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDelete(invoice.id);
-                            }}
-                            className="text-red-600 hover:text-red-800"
-                            title="Delete invoice"
-                          >
-                            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                          </button>
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleEdit(invoice);
+                              }}
+                              className="text-brand-600 hover:text-brand-800"
+                              title="Edit invoice"
+                            >
+                              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete(invoice.id);
+                              }}
+                              className="text-red-600 hover:text-red-800"
+                              title="Delete invoice"
+                            >
+                              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                          </div>
                         </td>
                       </tr>
 
@@ -403,6 +439,15 @@ const InvoicesPage = () => {
         <InvoiceUploadModal
           onClose={() => setShowUploadModal(false)}
           onUploaded={loadInvoices}
+        />
+      )}
+
+      {/* Edit Invoice Modal */}
+      {editInvoice && (
+        <InvoiceEditModal
+          invoice={editInvoice}
+          onClose={() => setEditInvoice(null)}
+          onSaved={handleEditSaved}
         />
       )}
     </div>

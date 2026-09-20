@@ -351,6 +351,67 @@ async def get_invoice(
     }
 
 
+@router.put("/invoices/{invoice_id}")
+async def update_invoice(
+    invoice_id: int,
+    payload: dict,
+    db: Session = Depends(get_database),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Update an existing invoice's header fields and line items.
+
+    Args:
+        invoice_id: Invoice ID to update
+        payload: Fields to update (header fields + optional "items" list)
+
+    Returns:
+        Updated invoice data
+    """
+    invoice = invoice_service.get_invoice_by_id(db, invoice_id)
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+
+    if invoice.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to update this invoice")
+
+    updated = invoice_service.update_invoice(db, invoice_id, payload)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+
+    return {
+        "status": "success",
+        "invoice": {
+            "id": updated.id,
+            "company_name": updated.company_name,
+            "order_reference": updated.order_reference,
+            "order_no": updated.order_no,
+            "order_date": updated.order_date.isoformat() if updated.order_date else None,
+            "invoice_date": updated.invoice_date.isoformat() if updated.invoice_date else None,
+            "tax_invoice_no": updated.tax_invoice_no,
+            "amount_excl_gst": updated.amount_excl_gst,
+            "gst_rate": updated.gst_rate,
+            "gst_amount": updated.gst_amount,
+            "amount_incl_gst": updated.amount_incl_gst,
+            "due_date": updated.due_date.isoformat() if updated.due_date else None,
+            "original_filename": updated.original_filename,
+            "created_at": updated.created_at.isoformat() if updated.created_at else None,
+            "items": [
+                {
+                    "id": item.id,
+                    "article": item.article,
+                    "sku_code": item.sku_code,
+                    "description": item.description,
+                    "quantity": item.quantity,
+                    "unit_price_nzd": item.unit_price_nzd,
+                    "net_amount_nzd": item.net_amount_nzd
+                }
+                for item in updated.items
+            ]
+        }
+    }
+
+
 @router.delete("/invoices/{invoice_id}")
 async def delete_invoice(
     invoice_id: int,

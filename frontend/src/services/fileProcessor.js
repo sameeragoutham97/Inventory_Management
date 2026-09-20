@@ -98,3 +98,13 @@ export const deleteInvoice = async (invoiceId) => {
     throw error;
   }
 };
+
+export const updateInvoice = async (invoiceId, data) => {
+  try {
+    const response = await axios.put(`${API_CONFIG.ENDPOINTS.INVOICES}/${invoiceId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error(`Error updating invoice ${invoiceId}:`, error);
+    throw error;
+  }
+};

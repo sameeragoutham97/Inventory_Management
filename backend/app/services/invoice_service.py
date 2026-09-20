@@ -767,6 +767,62 @@ def get_invoice_by_id(db: Session, invoice_id: int) -> Invoice:
     return db.query(Invoice).filter(Invoice.id == invoice_id).first()
 
 
+def update_invoice(db: Session, invoice_id: int, data: dict) -> Invoice:
+    """
+    Update an existing invoice's header fields and line items.
+
+    Args:
+        db: Database session
+        invoice_id: ID of the invoice to update
+        data: Dictionary of fields to update. Supports header fields plus
+              an optional "items" list to replace the line items.
+
+    Returns:
+        Invoice: The updated invoice record
+    """
+    invoice = get_invoice_by_id(db, invoice_id)
+    if not invoice:
+        return None
+
+    # Update header fields (only those provided)
+    header_fields = [
+        "company_name", "order_reference", "order_no", "order_date",
+        "invoice_date", "tax_invoice_no", "amount_excl_gst", "gst_rate",
+        "gst_amount", "amount_incl_gst", "due_date",
+    ]
+    for field in header_fields:
+        if field in data and data[field] is not None:
+            value = data[field]
+            if field in ("order_date", "invoice_date", "due_date"):
+                value = _parse_date_flexible(value)
+            setattr(invoice, field, value)
+
+    # Replace line items if provided
+    if "items" in data and isinstance(data["items"], list):
+        # Remove existing items
+        for item in list(invoice.items):
+            db.delete(item)
+        db.flush()
+
+        # Add new items
+        for item_data in data["items"]:
+            item = InvoiceItem(
+                invoice_id=invoice.id,
+                article=item_data.get("article"),
+                sku_code=item_data.get("sku_code"),
+                description=item_data.get("description"),
+                quantity=item_data.get("quantity"),
+                unit_price_nzd=item_data.get("unit_price_nzd"),
+                net_amount_nzd=item_data.get("net_amount_nzd"),
+            )
+            db.add(item)
+
+    db.commit()
+    db.refresh(invoice)
+    logger.info(f"Invoice updated successfully - ID: {invoice.id}")
+    return invoice
+
+
 def get_all_invoices(db: Session, user_id: int, skip: int = 0, limit: int = 100):
     """Get all invoices for a specific user with pagination"""
     return db.query(Invoice).filter(Invoice.user_id == user_id).offset(skip).limit(limit).all()
